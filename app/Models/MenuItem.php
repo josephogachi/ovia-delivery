@@ -6,8 +6,23 @@ use Illuminate\Database\Eloquent\Model;
 
 class MenuItem extends Model
 {
-   public function menuItems()
-{
-    return $this->hasMany(MenuItem::class);
-}
+    protected $fillable = [
+        'category_id', 
+        'name', 
+        'slug', 
+        'description', 
+        'price', 
+        'image', 
+        'is_available'
+    ];
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    public function promotions()
+    {
+        return $this->belongsToMany(Promotion::class);
+    }
 }

@@ -1,13 +1,19 @@
 <?php
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
 class Category extends Model
 {
-  public function category()
-{
-    return $this->belongsTo(Category::class);
-}
+    protected $fillable = [
+        'name', 
+        'slug', 
+        'image', 
+        'is_active'
+    ];
+
+    public function menuItems()
+    {
+        return $this->hasMany(MenuItem::class);
+    }
 }
