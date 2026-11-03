@@ -28,23 +28,31 @@ class OrderResource extends Resource
     }
 
     public static function table(Table $table): Table
-    {
-        return $table
-            ->columns([
-                //
-            ])
-            ->filters([
-                //
-            ])
-            ->actions([
-                Tables\Actions\EditAction::make(),
-            ])
-            ->bulkActions([
-                Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+{
+    return $table
+        ->columns([
+            \Filament\Tables\Columns\TextColumn::make('created_at')->dateTime()->sortable()->label('Order Time'),
+            \Filament\Tables\Columns\TextColumn::make('customer_name')->searchable(),
+            \Filament\Tables\Columns\TextColumn::make('customer_phone')->searchable(),
+            \Filament\Tables\Columns\TextColumn::make('total_amount')->money('KES'),
+            \Filament\Tables\Columns\BadgeColumn::make('payment_status')
+                ->colors([
+                    'danger' => 'failed',
+                    'warning' => 'pending',
+                    'success' => 'paid',
                 ]),
-            ]);
-    }
+            \Filament\Tables\Columns\SelectColumn::make('order_status')
+                ->options([
+                    'new' => 'New Order',
+                    'processing' => 'Processing in Kitchen',
+                    'dispatched' => 'Out for Delivery',
+                    'delivered' => 'Delivered',
+                    'cancelled' => 'Cancelled',
+                ]),
+        ])
+        ->defaultSort('created_at', 'desc')
+        ->poll('10s'); // Auto-refreshes the page every 10 seconds for live order popping
+}
 
     public static function getRelations(): array
     {
