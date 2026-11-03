@@ -10,7 +10,7 @@ use Livewire\Component;
 
 class HomePage extends Component
 {
-    /** IDs of the 2 random items shown in the hero (picked once so they stay stable on re-render). */
+    /** IDs of the random items used by the hero wheel (picked once so they stay stable). */
     public array $heroIds = [];
 
     public function mount(): void
@@ -18,7 +18,7 @@ class HomePage extends Component
         $this->heroIds = MenuItem::where('is_available', true)
             ->whereNotNull('image')
             ->inRandomOrder()
-            ->limit(2)
+            ->limit(5)
             ->pluck('id')
             ->all();
     }
@@ -32,20 +32,59 @@ class HomePage extends Component
         return redirect('/checkout');
     }
 
+    /** Find the promotion's image/video whatever the column is called, and say if it is a video. */
+    private function promoMedia(Promotion $promo): array
+    {
+        $fields = ['image', 'media', 'media_path', 'banner', 'banner_image', 'image_path',
+                   'video', 'video_path', 'thumbnail', 'photo', 'file'];
+
+        $path = null;
+        foreach ($fields as $field) {
+            $value = $promo->{$field} ?? null;
+            if (is_array($value)) {
+                $value = $value[0] ?? null;
+            }
+            if (! empty($value)) {
+                $path = $value;
+                break;
+            }
+        }
+
+        if (! $path) {
+            return ['url' => null, 'video' => false];
+        }
+
+        $url = preg_match('#^https?://#i', $path) ? $path : asset('storage/' . ltrim($path, '/'));
+        $isVideo = preg_match('/\.(mp4|webm|mov|ogg|m4v)(\?.*)?$/i', $path)
+            || strtolower((string) ($promo->media_type ?? $promo->type ?? '')) === 'video';
+
+        return ['url' => $url, 'video' => (bool) $isVideo];
+    }
+
     public function render()
     {
-        $heroItems = MenuItem::with('category')
-            ->whereIn('id', $this->heroIds)
+        $heroData = MenuItem::whereIn('id', $this->heroIds)
             ->get()
             ->sortBy(fn ($item) => array_search($item->id, $this->heroIds))
-            ->values();
+            ->map(fn ($item) => [
+                'id'     => $item->id,
+                'name'   => $item->name,
+                'price'  => number_format($item->active_price ?? $item->price, 0),
+                'rating' => $item->rating ?? '4.8',
+                'image'  => asset('storage/' . $item->image),
+            ])
+            ->values()
+            ->all();
+
+        // Adjust the filter to your promotions table (e.g. starts_at / ends_at checks)
+        $promotions = Promotion::where('is_active', true)->latest()->get()
+            ->map(fn ($p) => ['id' => $p->id, 'title' => $p->title ?? $p->name ?? 'Promotion'] + $this->promoMedia($p))
+            ->all();
 
         return view('livewire.home-page', [
             'categories' => Category::where('is_active', true)->get(),
-            'heroPizza'  => $heroItems->get(0),
-            'heroBurger' => $heroItems->get(1),
-            // Adjust to your promotions table (e.g. add starts_at / ends_at checks)
-            'promotions' => Promotion::where('is_active', true)->latest()->get(),
+            'heroData'   => $heroData,
+            'promotions' => $promotions,
         ]);
     }
 }
