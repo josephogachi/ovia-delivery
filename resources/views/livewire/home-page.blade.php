@@ -1,6 +1,6 @@
 {{--
   Ovia homepage content only (header & footer live in components/layouts/app.blade.php)
-  Images expected in public/images/: pattern.png, logo.png, rider.png, rooftop.jpg
+  Images expected in public/images/: pattern.jpg, logo.png, rider.png, rooftop.jpg, restaurant.jpg
 --}}
 <div class="text-[#0b3d1e] bg-white overflow-x-hidden">
     <style>
@@ -9,13 +9,10 @@
     </style>
 
     {{-- ============ HERO ============ --}}
-    <section class="relative overflow-hidden">
-        {{-- green circle (desktop) --}}
-        <div class="hidden md:block absolute -top-[25%] left-[56%] w-[78vw] max-w-[1000px] aspect-square rounded-full bg-[#0b3d1e]"></div>
-
-        <div class="relative z-10 max-w-7xl mx-auto px-5 lg:px-8 py-8 md:py-14 grid md:grid-cols-2 gap-8 items-center">
-            {{-- left --}}
-            <div class="md:pr-6">
+    <section class="relative overflow-hidden bg-white">
+        {{-- left: text (clicks pass through the empty area so the orbit buttons stay clickable) --}}
+        <div class="relative z-10 max-w-7xl mx-auto px-5 lg:px-8 py-8 md:py-0 md:min-h-[660px] flex md:items-center md:pointer-events-none">
+            <div class="md:w-1/2 md:pr-6 md:py-14 md:pointer-events-auto">
                 <h1 class="text-[#9a521c] text-5xl lg:text-6xl leading-[1.05]">
                     <span class="font-extrabold block">Order your</span>
                     <span class="font-normal block">Favorite Foods</span>
@@ -44,56 +41,92 @@
                     @endforeach
                 </div>
             </div>
+        </div>
 
-            {{-- right: rotating "wheel" of random menu items --}}
-            @if(count($heroData))
-            <div wire:ignore
-                 class="relative h-[440px] sm:h-[500px] md:h-[540px] rounded-[2.5rem] md:rounded-none bg-[#0b3d1e] md:bg-transparent overflow-hidden md:overflow-visible"
-                 x-data="{
-                    items: @js($heroData),
-                    i: 0,
-                    t: null,
-                    n() { return this.items.length; },
-                    rel(k) { return (k - this.i + this.n()) % this.n(); },
-                    pos(k) {
-                        const r = this.rel(k), n = this.n();
-                        let s;
-                        if (r === 0) s = { x: 0,   y: 0,   sc: 1,    o: 1,   z: 30 };      // active: big
-                        else if (r === 1) s = { x: 68,  y: 24,  sc: 0.55, o: 0.95, z: 20 };  // next: smaller, lower right
-                        else if (r === 2 && n > 3) s = { x: 112, y: 54, sc: 0.33, o: 0.6, z: 10 };
-                        else if (r === n - 1) s = { x: -70, y: -18, sc: 0.45, o: 0, z: 5 };   // previous: shrinks away
-                        else s = { x: 130, y: 70, sc: 0.2, o: 0, z: 1 };
-                        return 'transform: translate(' + s.x + '%, ' + s.y + '%) scale(' + s.sc + '); opacity: ' + s.o + '; z-index: ' + s.z;
-                    },
-                    next() { this.i = (this.i + 1) % this.n(); },
-                    start() {
-                        if (this.n() < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-                        this.stop();
-                        this.t = setInterval(() => this.next(), 3200);
-                    },
-                    stop() { clearInterval(this.t); }
-                 }"
-                 x-init="start()" @mouseenter="stop()" @mouseleave="start()">
+        {{-- right: restaurant-photo ellipse with foods orbiting its edge, anticlockwise --}}
+        <div wire:ignore
+             class="relative z-0 mx-5 mb-8 h-[470px] sm:h-[540px] overflow-hidden rounded-[2rem]
+                    md:absolute md:inset-y-0 md:right-0 md:mx-0 md:mb-0 md:h-auto md:w-[54%] md:rounded-none"
+             x-data="{
+                items: @js($heroData),
+                p: 0, timer: null, animating: false, paused: false, mobile: false,
+                n() { return this.items.length; },
+                init() {
+                    const mq = window.matchMedia('(max-width: 767px)');
+                    this.mobile = mq.matches;
+                    mq.addEventListener('change', e => this.mobile = e.matches);
+                    this.schedule();
+                },
+                geo() {
+                    // cx/cy = ellipse centre, rx/ry = orbit radii (all % of the panel), step = degrees between foods
+                    return this.mobile ? { cx: 72, cy: 50, rx: 38, ry: 34, step: 44 }
+                                       : { cx: 87, cy: 50, rx: 56, ry: 40, step: 40 };
+                },
+                rel(k) {
+                    const n = this.n();
+                    let r = (k - this.p) % n;
+                    if (r < 0) r += n;
+                    if (r > n / 2) r -= n;
+                    return r;
+                },
+                pos(k) {
+                    const r = this.rel(k), g = this.geo(), ar = Math.abs(r);
+                    const a = (180 - r * g.step) * Math.PI / 180;   // 180deg = left of the ellipse (the active spot)
+                    const x = g.cx + g.rx * Math.cos(a);
+                    const y = g.cy - g.ry * Math.sin(a);
+                    const sc = Math.max(0.25, 1 - 0.45 * ar);        // active = biggest, others shrink with distance
+                    const o = Math.max(0, Math.min(1, 1.7 - 0.6 * ar));
+                    return 'left:' + x + '%; top:' + y + '%; transform: translate(-50%, -50%) scale(' + sc + '); opacity:' + o + '; z-index:' + Math.round(100 - ar * 10);
+                },
+                cardO(k) { return Math.max(0, 1 - Math.abs(this.rel(k)) * 1.8); },
+                schedule() {
+                    clearTimeout(this.timer);
+                    if (this.n() < 2 || this.paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                    this.timer = setTimeout(() => this.advance(), 2400);
+                },
+                advance() {
+                    if (this.animating) return;
+                    this.animating = true;
+                    const start = this.p, t0 = performance.now(), dur = 1400, n = this.n();
+                    const tick = (now) => {
+                        const t = Math.min(1, (now - t0) / dur);
+                        const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;   // ease in-out
+                        this.p = start + e;
+                        if (t < 1) requestAnimationFrame(tick);
+                        else { this.p = (start + 1) % n; this.animating = false; this.schedule(); }
+                    };
+                    requestAnimationFrame(tick);
+                }
+             }"
+             @mouseenter="paused = true; clearTimeout(timer)"
+             @mouseleave="paused = false; if (!animating) schedule()">
 
-                <template x-for="(item, k) in items" :key="item.id">
-                    <div class="absolute left-[8%] md:left-0 top-5 w-[60%] sm:w-[260px] md:w-[300px] lg:w-[340px] transition-[transform,opacity] duration-[1000ms] ease-[cubic-bezier(.65,0,.35,1)] will-change-transform"
-                         :style="pos(k)">
-                        <img :src="item.image" :alt="item.name" class="relative z-10 w-full aspect-square object-cover rounded-full shadow-2xl">
-                        <div class="relative -mt-12 pt-14 pb-3 px-4 bg-[#9a521c] text-white rounded-b-2xl w-[78%] mx-auto transition-opacity duration-500"
-                             :class="rel(k) === 0 ? 'opacity-100' : 'opacity-0 pointer-events-none'">
-                            <div class="flex justify-between items-baseline">
-                                <span class="text-lg lg:text-xl truncate pr-2" x-text="item.name"></span>
+            {{-- the green ellipse, with the restaurant photo (public/images/restaurant.jpg) under a green tint --}}
+            <div class="absolute inset-0 rounded-[2rem] md:inset-auto md:left-[12%] md:top-[-15%] md:h-[130%] md:w-[150%] md:rounded-[50%]"
+                 style="background: linear-gradient(rgba(11,61,30,.78), rgba(11,61,30,.88)), url('{{ asset('images/restaurant.jpg') }}') center/cover no-repeat, #0b3d1e;"></div>
+
+            <template x-for="(item, k) in items" :key="item.id">
+                <div class="absolute w-[58%] sm:w-[46%] md:w-[49%] will-change-transform" :style="pos(k)">
+                    <div class="relative">
+                        <img :src="item.image" :alt="item.name"
+                             class="relative z-10 w-full aspect-square object-cover rounded-full shadow-[0_20px_50px_rgba(0,0,0,.45)]">
+
+                        {{-- tab tucked behind the bottom of the food circle, so it grows out of it --}}
+                        <div class="absolute left-1/2 -translate-x-1/2 top-[82%] z-0 w-[68%] bg-[#9a521c] text-white rounded-3xl shadow-xl px-[5%] pt-[22%] pb-[4%]"
+                             :style="'opacity:' + cardO(k) + '; pointer-events:' + (cardO(k) > 0.6 ? 'auto' : 'none')">
+                            <div class="flex justify-between items-baseline gap-2">
+                                <span class="text-base lg:text-xl truncate" x-text="item.name"></span>
                                 <span class="text-xs shrink-0">★ <span x-text="item.rating"></span></span>
                             </div>
                             <div class="flex justify-between items-center mt-1">
-                                <span class="text-xs">Ksh.<span x-text="item.price"></span></span>
-                                <button @click="$wire.addToCart(item.id)" class="bg-black text-white text-xs px-4 py-1.5 rounded-full active:scale-95 transition">Order</button>
+                                <span class="text-xs font-semibold">Ksh.<span x-text="item.price"></span></span>
+                                <button @click.stop="$wire.addToCart(item.id)"
+                                        class="bg-black text-white text-xs px-4 py-1.5 rounded-full active:scale-95 transition">Order</button>
                             </div>
                         </div>
                     </div>
-                </template>
-            </div>
-            @endif
+                </div>
+            </template>
         </div>
     </section>
 
