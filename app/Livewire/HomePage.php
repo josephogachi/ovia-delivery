@@ -63,13 +63,15 @@ class HomePage extends Component
 
     public function render()
     {
-        $heroData = MenuItem::whereIn('id', $this->heroIds)
+        $heroData = MenuItem::with('category')->whereIn('id', $this->heroIds)
             ->get()
             ->sortBy(fn ($item) => array_search($item->id, $this->heroIds))
             ->map(fn ($item) => [
                 'id'     => $item->id,
                 'name'   => $item->name,
                 'price'  => number_format($item->active_price ?? $item->price, 0),
+                'old'    => ($item->active_price ?? $item->price) < $item->price ? number_format($item->price, 0) : null,
+                'cat'    => $item->category->name ?? 'Menu',
                 'rating' => $item->rating ?? '4.8',
                 'image'  => asset('storage/' . $item->image),
             ])
