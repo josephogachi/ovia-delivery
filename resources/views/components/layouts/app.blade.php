@@ -7,52 +7,130 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
+        html { scroll-behavior: smooth; scroll-padding-top: 7rem; }
         body { font-family: 'Urbanist', ui-sans-serif, system-ui, sans-serif; }
         [x-cloak] { display: none !important; }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     </style>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 </head>
-<body class="bg-white text-gray-900 antialiased flex flex-col min-h-screen">
+<body id="top" class="bg-white text-gray-900 antialiased flex flex-col min-h-screen">
 
-    {{-- ============ HEADER ============ --}}
-    <header class="w-full sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-sm" x-data="{ open: false }">
-        <div class="max-w-7xl mx-auto px-5 lg:px-8 py-3 flex items-center justify-between">
-            <div class="flex items-center gap-10">
-                <a href="/" class="flex items-center">
-                    <img src="{{ asset('images/logo.png') }}" alt="Ovia" class="h-10 lg:h-11 w-auto"
-                         onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden')">
-                    <span class="hidden text-3xl font-extrabold text-[#0b3d1e] tracking-tight">OVIA</span>
+    @php
+        $phone   = '07445567785';
+        $orderMail = 'order@ovia.co.ke';
+        $infoMail  = 'info@ovia.co.ke';
+        $links = [
+            ['Home',    '/',            '/'],
+            ['Menu',    '/#menu',       null],
+            ['Offers',  '/promotions',  'promotions*'],
+            ['Service', '/#delivery',   null],
+            ['Order',   '/checkout',    'checkout'],
+        ];
+    @endphp
+
+    {{-- ============ TOP BAR (contacts) ============ --}}
+    <div class="bg-[#0b3d1e] text-[#fbf3e4] text-xs sm:text-sm">
+        <div class="max-w-7xl mx-auto px-5 lg:px-8 py-2 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4 sm:gap-6">
+                <a href="tel:{{ $phone }}" class="flex items-center gap-2 font-semibold hover:text-[#f5a524] transition-colors">
+                    <svg class="w-4 h-4 text-[#f5a524]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h2.3a1 1 0 01.95.68l1.1 3.3a1 1 0 01-.5 1.2l-1.6.9a11 11 0 005.2 5.2l.9-1.6a1 1 0 011.2-.5l3.3 1.1a1 1 0 01.68.95V19a2 2 0 01-2 2A16 16 0 013 5z"/></svg>
+                    {{ $phone }}
                 </a>
-                <nav class="hidden md:flex gap-8 font-medium text-[#9a521c]">
-                    <a href="/" class="hover:text-[#0b3d1e] transition-colors">Home</a>
-                    <a href="/#menu" class="hover:text-[#0b3d1e] transition-colors">Menu</a>
-                    <a href="/promotions" class="hover:text-[#0b3d1e] transition-colors">Offers</a>
-                    <a href="/#delivery" class="hover:text-[#0b3d1e] transition-colors">Service</a>
-                    <a href="/checkout" class="hover:text-[#0b3d1e] transition-colors">Order</a>
-                </nav>
+                <a href="mailto:{{ $orderMail }}" class="hidden sm:flex items-center gap-2 hover:text-[#f5a524] transition-colors">
+                    <svg class="w-4 h-4 text-[#f5a524]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6"/></svg>
+                    {{ $orderMail }}
+                </a>
             </div>
+            <div class="flex items-center gap-4 sm:gap-6">
+                <span class="hidden md:flex items-center gap-2">
+                    <svg class="w-4 h-4 text-[#f5a524]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-6.2-7-11a7 7 0 1114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                    Chania Avenue, Kilimani
+                </span>
+                <span class="flex items-center gap-2 font-semibold">
+                    <span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#f5a524] opacity-75"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-[#f5a524]"></span></span>
+                    Open every day
+                </span>
+            </div>
+        </div>
+    </div>
 
-            <div class="flex items-center gap-3">
-                <a href="/checkout" class="relative p-2 text-[#0b3d1e] hover:text-[#9a521c] transition-colors" aria-label="Cart">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+    {{-- ============ MAIN NAVIGATION ============ --}}
+    <header class="sticky top-0 z-50 w-full bg-white border-b-[5px] border-double border-[#e3cdb3] transition-shadow duration-300"
+            :class="scrolled ? 'shadow-lg' : ''"
+            x-data="{ open: false, scrolled: false }"
+            x-effect="document.documentElement.classList.toggle('overflow-hidden', open)"
+            @scroll.window="scrolled = window.scrollY > 40"
+            @keydown.escape.window="open = false">
+
+        <div class="max-w-7xl mx-auto px-5 lg:px-8 flex items-center justify-between gap-6 transition-all duration-300"
+             :class="scrolled ? 'py-2' : 'py-4'">
+
+            {{-- logo --}}
+            <a href="/" class="flex items-center shrink-0" aria-label="Ovia home">
+                <img src="{{ asset('images/logo.png') }}" alt="Ovia" class="w-auto transition-all duration-300"
+                     :class="scrolled ? 'h-10 lg:h-12' : 'h-12 lg:h-16'"
+                     onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden')">
+                <span class="hidden text-4xl font-extrabold tracking-tight text-[#0b3d1e]">OVIA</span>
+            </a>
+
+            {{-- links --}}
+            <nav class="hidden md:flex items-center gap-5 lg:gap-8" aria-label="Main">
+                @foreach($links as $i => [$label, $href, $pattern])
+                    @php $active = $pattern && request()->is($pattern); @endphp
+                    @if($i > 0)<span class="text-[10px] text-[#f5a524]" aria-hidden="true">✦</span>@endif
+                    <a href="{{ $href }}" class="group relative py-2 text-base lg:text-lg font-bold {{ $active ? 'text-[#9a521c]' : 'text-[#0b3d1e]' }} transition-colors hover:text-[#9a521c]">
+                        {{ $label }}
+                        <span class="absolute inset-x-0 -bottom-0.5 h-0.5 origin-center bg-[#f5a524] transition-transform duration-300 {{ $active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100' }}"></span>
+                    </a>
+                @endforeach
+            </nav>
+
+            {{-- actions --}}
+            <div class="flex items-center gap-2 sm:gap-3">
+                <a href="/admin" class="hidden lg:block text-sm font-bold text-[#0b3d1e] hover:text-[#9a521c] transition-colors">Login</a>
+                <a href="/checkout" class="grid h-11 w-11 place-items-center rounded-full border border-[#0b3d1e]/20 text-[#0b3d1e] transition hover:bg-[#0b3d1e] hover:text-white" aria-label="Cart">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                 </a>
-                <a href="/admin" class="hidden md:block bg-[#0b3d1e] text-white px-5 py-2 rounded-full text-sm font-bold hover:bg-green-800 transition-colors">Login</a>
-                <button class="md:hidden p-2 text-[#0b3d1e]" @click="open = !open" aria-label="Toggle menu">
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16"/></svg>
+                <a href="/#menu" class="hidden sm:inline-flex items-center rounded-full bg-[#f5a524] px-6 py-3 font-extrabold text-[#0b3d1e] transition hover:bg-amber-300 active:scale-95">Order now</a>
+                <button class="md:hidden grid h-11 w-11 place-items-center rounded-full bg-[#0b3d1e] text-white" @click="open = true" aria-label="Open menu">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 8h16M4 16h10"/></svg>
                 </button>
             </div>
         </div>
 
-        <nav x-show="open" x-cloak x-transition class="md:hidden px-5 pb-4 flex flex-col gap-3 font-medium text-[#9a521c]">
-            <a href="/">Home</a>
-            <a href="/#menu" @click="open=false">Menu</a>
-            <a href="/promotions">Offers</a>
-            <a href="/#delivery" @click="open=false">Service</a>
-            <a href="/checkout">Order</a>
-            <a href="/admin" class="font-bold text-[#0b3d1e]">Login</a>
-        </nav>
+        {{-- mobile menu --}}
+        <div x-show="open" x-cloak
+             x-transition:enter="transition duration-300 ease-out" x-transition:enter-start="opacity-0 -translate-y-4" x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:leave="transition duration-200 ease-in" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0"
+             class="md:hidden fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-[#0b3d1e] text-[#fbf3e4]">
+            <div class="flex items-center justify-between px-5 py-4">
+                <img src="{{ asset('images/logo-white.png') }}" alt="Ovia" class="h-12 w-auto" onerror="this.style.display='none'">
+                <button @click="open = false" class="grid h-11 w-11 place-items-center rounded-full border border-white/30" aria-label="Close menu">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+            </div>
+
+            <nav class="flex-1 px-5 pt-6" aria-label="Mobile">
+                @foreach($links as [$label, $href, $pattern])
+                    @php $active = $pattern && request()->is($pattern); @endphp
+                    <a href="{{ $href }}" @click="open = false"
+                       class="flex items-center justify-between border-b border-white/15 py-4 font-serif text-4xl {{ $active ? 'italic text-[#f5a524]' : '' }}">
+                        {{ $label }}<span class="text-sm text-[#f5a524]" aria-hidden="true">✦</span>
+                    </a>
+                @endforeach
+                <a href="/admin" class="mt-6 inline-block text-sm font-bold uppercase tracking-widest text-[#f5a524]">Login</a>
+            </nav>
+
+            <div class="space-y-1 px-5 pb-8 pt-6 text-sm">
+                <a href="tel:{{ $phone }}" class="block font-semibold">{{ $phone }}</a>
+                <a href="mailto:{{ $orderMail }}" class="block">{{ $orderMail }}</a>
+                <p class="text-[#fbf3e4]/70">Chania Avenue, Kilimani</p>
+                <a href="/#menu" @click="open = false" class="mt-5 block rounded-full bg-[#f5a524] py-3.5 text-center text-base font-extrabold text-[#0b3d1e]">Order now</a>
+            </div>
+        </div>
     </header>
 
     {{-- ============ PAGE CONTENT ============ --}}
@@ -61,48 +139,66 @@
     </main>
 
     {{-- ============ FOOTER ============ --}}
-    <footer class="bg-[#9a521c] text-white">
-        <div class="max-w-7xl mx-auto px-5 lg:px-10 py-14 grid gap-10 md:grid-cols-3 text-sm md:text-base">
-            <div>
-                <img src="{{ asset('images/logo-white.png') }}" alt="Ovia" class="w-56 mb-10"
-                     onerror="this.style.display='none'">
-                <p class="uppercase">Open to take your orders<br>every day</p>
-                <p class="uppercase mt-3">Feedback or queries:<br><span class="normal-case">info@ovia.co.ke</span></p>
+    <footer class="bg-[#9a521c] text-[#fbf3e4]">
+        <div class="max-w-7xl mx-auto px-5 lg:px-10 pt-14 md:pt-20">
+
+            {{-- logo between rules --}}
+            <div class="flex items-center gap-5 md:gap-8">
+                <span class="h-px flex-1 bg-[#fbf3e4]/25"></span>
+                <img src="{{ asset('images/logo-white.png') }}" alt="Ovia" class="h-14 md:h-20 w-auto" onerror="this.style.display='none'">
+                <span class="h-px flex-1 bg-[#fbf3e4]/25"></span>
             </div>
 
-            <div class="space-y-8">
-                <div>
-                    <p class="uppercase">Address</p>
-                    <p>Highlands Suites<br>Chania Avenue, Kilimani<br>Nairobi, Kenya</p>
+            <div class="mt-12 md:mt-16 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
+                <div class="col-span-2 sm:col-span-1">
+                    <h4 class="mb-4 text-xs font-extrabold uppercase tracking-[.3em] text-[#f5a524]">Visit</h4>
+                    <p class="font-serif text-xl leading-snug">Highlands Suites<br>Chania Avenue, Kilimani<br>Nairobi, Kenya</p>
+                    <p class="mt-3 text-sm text-[#fbf3e4]/75">Open every day</p>
                 </div>
-                <div>
-                    <p class="uppercase">Quick links:</p>
-                    <nav class="flex flex-col">
-                        <a href="#" class="hover:underline">Download Menu</a>
-                        <a href="#" class="hover:underline">Privacy Policy</a>
-                        <a href="#" class="hover:underline">Cookies Settings</a>
-                        <a href="#" class="hover:underline">About us</a>
-                        <a href="#" class="hover:underline">Services</a>
-                    </nav>
-                </div>
-            </div>
 
-            <div class="space-y-8">
+                <div class="col-span-2 sm:col-span-1">
+                    <h4 class="mb-4 text-xs font-extrabold uppercase tracking-[.3em] text-[#f5a524]">Contact</h4>
+                    <div class="space-y-1.5">
+                        <a href="tel:{{ $phone }}" class="block font-serif text-xl hover:text-[#f5a524] transition-colors">{{ $phone }}</a>
+                        <a href="mailto:{{ $orderMail }}" class="block hover:text-[#f5a524] transition-colors">{{ $orderMail }}</a>
+                        <a href="mailto:{{ $infoMail }}" class="block hover:text-[#f5a524] transition-colors">{{ $infoMail }}</a>
+                    </div>
+                </div>
+
                 <div>
-                    <p class="uppercase">Follow us on</p>
-                    <nav class="flex flex-col">
-                        <a href="#" class="hover:underline">Facebook</a>
-                        <a href="#" class="hover:underline">Instagram</a>
-                        <a href="#" class="hover:underline">Tiktok</a>
+                    <h4 class="mb-4 text-xs font-extrabold uppercase tracking-[.3em] text-[#f5a524]">Explore</h4>
+                    <nav class="flex flex-col gap-1.5">
+                        <a href="/#menu" class="hover:text-[#f5a524] transition-colors">Menu</a>
+                        <a href="/promotions" class="hover:text-[#f5a524] transition-colors">Offers</a>
+                        <a href="#" class="hover:text-[#f5a524] transition-colors">Download Menu</a>
+                        <a href="#" class="hover:text-[#f5a524] transition-colors">About us</a>
+                        <a href="/#delivery" class="hover:text-[#f5a524] transition-colors">Services</a>
                     </nav>
                 </div>
+
                 <div>
-                    <p class="uppercase">Order</p>
-                    <p>07445567785<br>order@ovia.co.ke</p>
+                    <h4 class="mb-4 text-xs font-extrabold uppercase tracking-[.3em] text-[#f5a524]">Follow</h4>
+                    <nav class="flex flex-col gap-1.5">
+                        @foreach(['Facebook', 'Instagram', 'Tiktok'] as $social)
+                            <a href="#" class="group inline-flex items-center gap-1.5 hover:text-[#f5a524] transition-colors">{{ $social }}<span class="text-xs opacity-0 -translate-x-1 transition group-hover:opacity-100 group-hover:translate-x-0" aria-hidden="true">↗</span></a>
+                        @endforeach
+                    </nav>
                 </div>
             </div>
         </div>
-        <p class="text-center text-xs pb-6">Copyright &copy; {{ date('Y') }} Ovia. All Rights Reserved.</p>
+
+        <div class="mt-12 md:mt-16 border-t border-[#fbf3e4]/20">
+            <div class="max-w-7xl mx-auto px-5 lg:px-10 py-5 flex flex-col-reverse items-center justify-between gap-3 text-xs sm:flex-row">
+                <p>Copyright &copy; {{ date('Y') }} Ovia. All Rights Reserved.</p>
+                <div class="flex items-center gap-5">
+                    <a href="#" class="hover:text-[#f5a524] transition-colors">Privacy Policy</a>
+                    <a href="#" class="hover:text-[#f5a524] transition-colors">Cookies Settings</a>
+                    <button onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="grid h-9 w-9 place-items-center rounded-full border border-[#fbf3e4]/40 transition hover:border-[#f5a524] hover:bg-[#f5a524] hover:text-[#0b3d1e]" aria-label="Back to top">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
     </footer>
 
 </body>
