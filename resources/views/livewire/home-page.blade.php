@@ -20,6 +20,8 @@
         @keyframes ring { from { stroke-dashoffset: 126 } to { stroke-dashoffset: 0 } }
         @keyframes roadmove { to { background-position: -44px 0 } }
         .road { background: repeating-linear-gradient(90deg, #0b3d1e 0 24px, transparent 24px 44px); animation: roadmove .8s linear infinite; }
+        @keyframes trip { 0%,100% { top: .75rem } 50% { top: calc(100% - 1.5rem) } }
+        @keyframes floaty { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
         .rise { animation: rise .9s cubic-bezier(.2,.8,.2,1) both; }
         @media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; } * { animation: none !important; } }
     </style>
@@ -224,115 +226,175 @@
     </section>
     @endif
 
-    {{-- ===================== CATEGORIES ===================== --}}
-    <section id="menu" class="relative mx-auto max-w-7xl scroll-mt-20 px-5 py-16 md:py-28">
-        <div class="rv mb-12 flex items-end justify-between gap-6 md:mb-16">
-            <div>
-                <p class="text-sm font-extrabold uppercase tracking-[.3em] text-[#9a521c]">What are you craving?</p>
-                <h2 class="mt-2 text-4xl font-extrabold leading-[.95] tracking-tight md:text-7xl">
-                    Browse Menu <span class="relative inline-block text-[#9a521c]">Categories<svg class="absolute -bottom-2 left-0 h-3 w-full" viewBox="0 0 200 12" preserveAspectRatio="none" fill="none" stroke="#f5a524" stroke-width="5" stroke-linecap="round"><path d="M3 8 Q50 0 100 7 T197 6"/></svg></span>
-                </h2>
-            </div>
-            {{-- spinning badge --}}
-            <div class="relative hidden h-28 w-28 shrink-0 sm:block lg:h-36 lg:w-36">
-                <svg class="absolute inset-0 h-full w-full animate-[spin-slow_22s_linear_infinite]" viewBox="0 0 200 200" aria-hidden="true">
-                    <defs><path id="ovia-ring2" d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0"/></defs>
-                    <text fill="#0b3d1e" font-size="15" font-weight="800" letter-spacing="3"><textPath href="#ovia-ring2" textLength="548" lengthAdjust="spacing">FRESH ✦ HOT ✦ FAST ✦ OVIA ✦ FRESH ✦ HOT ✦</textPath></text>
-                </svg>
-                <span class="absolute inset-[28%] grid place-items-center rounded-full bg-[#f5a524] text-2xl lg:text-3xl">🍴</span>
-            </div>
-        </div>
+    {{-- ===================== CATEGORIES : the classic menu card ===================== --}}
+    @php
+        $catData = $categories->values()->map(fn ($c) => [
+            'name'  => $c->name,
+            'image' => $c->image ? asset('storage/' . $c->image) : null,
+        ])->all();
+    @endphp
+    <section id="menu" class="relative scroll-mt-20 bg-[#fbf3e4] py-16 md:py-28">
+        <div class="mx-auto max-w-7xl px-5 lg:px-8">
 
-        <div class="grid grid-cols-2 gap-x-4 gap-y-8 md:gap-x-6 lg:grid-cols-4">
-            @forelse($categories as $cat)
-                <div class="rv lg:even:mt-12" style="transition-delay: {{ ($loop->index % 4) * 90 }}ms">
-                    <a href="/#menu" class="group block">
-                        <div class="relative aspect-[4/5] overflow-hidden rounded-t-full rounded-b-[2rem] border-2 border-[#e3cdb3] bg-[#f6ead8] transition duration-500 group-hover:-translate-y-2 group-hover:border-[#9a521c] group-hover:bg-[#9a521c] group-hover:shadow-2xl">
-                            <span class="absolute inset-x-0 top-[24%] text-center text-7xl font-extrabold text-[#9a521c]/10 transition duration-500 group-hover:text-white/15 sm:text-8xl">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
-                            <div class="absolute inset-x-[10%] bottom-[22%] top-[13%] grid place-items-center">
-                                @if($cat->image)
-                                    <img src="{{ asset('storage/'.$cat->image) }}" alt="{{ $cat->name }}" class="max-h-full object-contain drop-shadow-xl transition duration-500 group-hover:-translate-y-2 group-hover:scale-110 group-hover:-rotate-6">
-                                @else
-                                    <span class="grid h-20 w-20 place-items-center rounded-full bg-white text-3xl font-extrabold text-[#0b3d1e]">{{ substr($cat->name, 0, 1) }}</span>
-                                @endif
-                            </div>
-                            <div class="absolute inset-x-3 bottom-3 flex items-center justify-between rounded-full bg-[#0b3d1e] py-2 pl-4 pr-2 text-white transition group-hover:bg-white group-hover:text-[#0b3d1e]">
-                                <span class="truncate font-extrabold">{{ $cat->name }}</span>
-                                <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#f5a524] text-[#0b3d1e] transition group-hover:rotate-45">
-                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/></svg>
+            <div class="rv mb-12 text-center md:mb-16">
+                <p class="flex items-center justify-center gap-4 text-xs font-bold uppercase tracking-[.35em] text-[#9a521c] sm:text-sm">
+                    <span class="h-px w-8 bg-[#9a521c]/50 sm:w-14"></span>What are you craving?<span class="h-px w-8 bg-[#9a521c]/50 sm:w-14"></span>
+                </p>
+                <h2 class="mt-4 font-serif text-5xl leading-[.95] text-[#0b3d1e] md:text-8xl">Browse <em class="text-[#9a521c]">Menu</em><br class="sm:hidden"> Categories</h2>
+                <p class="mt-5 tracking-[1em] text-[#f5a524]">✦ ✦ ✦</p>
+            </div>
+
+            @if(count($catData))
+            <div wire:ignore class="grid items-start gap-12 lg:grid-cols-[1.15fr_.85fr] lg:gap-20" x-data="{ a: 0, cats: @js($catData) }">
+
+                {{-- the list, with dotted leaders like a printed menu --}}
+                <ul>
+                    @foreach($categories as $cat)
+                        <li class="rv" style="transition-delay: {{ min($loop->index, 6) * 70 }}ms">
+                            <a href="/#menu" @mouseenter="a = {{ $loop->index }}" @focus="a = {{ $loop->index }}"
+                               class="group flex items-center gap-3 border-b border-[#0b3d1e]/20 py-4 sm:gap-5 md:py-6 {{ $loop->first ? 'border-t' : '' }}">
+                                <span class="w-7 shrink-0 font-serif text-sm text-[#9a521c] sm:w-9 sm:text-base">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                                <span class="font-serif text-3xl leading-none transition-all duration-500 sm:text-4xl md:text-5xl"
+                                      :class="a === {{ $loop->index }} ? 'italic translate-x-2 text-[#9a521c]' : 'text-[#0b3d1e]'">{{ $cat->name }}</span>
+                                <span class="min-w-4 flex-1 translate-y-2 border-b-2 border-dotted border-[#0b3d1e]/30"></span>
+                                {{-- thumbnail on small screens --}}
+                                <span class="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full bg-[#f6ead8] ring-2 ring-[#e3cdb3] lg:hidden">
+                                    @if($cat->image)<img src="{{ asset('storage/'.$cat->image) }}" alt="" class="h-full w-full object-cover">@else<span class="font-serif text-lg text-[#9a521c]">{{ substr($cat->name, 0, 1) }}</span>@endif
                                 </span>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-            @empty
-                <p class="col-span-full text-center text-gray-500">No categories available yet.</p>
-            @endforelse
-        </div>
+                                <span class="hidden h-10 w-10 shrink-0 place-items-center rounded-full border border-[#0b3d1e]/30 text-[#0b3d1e] transition duration-300 group-hover:rotate-45 group-hover:border-[#0b3d1e] group-hover:bg-[#0b3d1e] group-hover:text-white lg:grid">
+                                    <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/></svg>
+                                </span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
 
-        <div class="rv mt-14 text-center">
-            <a href="/#menu" class="inline-flex items-center gap-2 rounded-full bg-[#0b3d1e] px-9 py-4 text-lg font-bold text-white transition hover:bg-[#9a521c] active:scale-95">View Menu <span aria-hidden="true">&rarr;</span></a>
+                {{-- the arch that shows the dish you point at (large screens) --}}
+                <div class="rv hidden lg:sticky lg:top-28 lg:block">
+                    <div class="relative mx-auto w-full max-w-md">
+                        <div class="absolute inset-0 translate-x-3 translate-y-3 rounded-b-[2rem] rounded-t-full border-2 border-[#9a521c]"></div>
+                        <div class="relative aspect-[4/5] overflow-hidden rounded-b-[2rem] rounded-t-full bg-[#9a521c]">
+                            <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(245,165,36,.55),transparent_62%)]"></div>
+                            <template x-for="(c, k) in cats" :key="k">
+                                <div class="absolute inset-[12%] grid place-items-center transition-all duration-700 ease-[cubic-bezier(.2,.8,.2,1)]"
+                                     :class="k === a ? 'opacity-100 scale-100 rotate-0' : 'opacity-0 scale-75 -rotate-12'">
+                                    <img x-show="c.image" :src="c.image" :alt="c.name" class="max-h-full max-w-full object-contain drop-shadow-2xl">
+                                    <span x-show="!c.image" class="font-serif text-[9rem] leading-none text-white/80" x-text="c.name.charAt(0)"></span>
+                                </div>
+                            </template>
+                        </div>
+                        <p class="mt-8 text-center font-serif text-2xl italic text-[#0b3d1e]">
+                            <span class="text-[#9a521c]">No.</span> <span x-text="String(a + 1).padStart(2, '0')"></span> &mdash; <span x-text="(cats[a] || {}).name"></span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            @else
+                <p class="text-center text-gray-500">No categories available yet.</p>
+            @endif
+
+            <div class="rv mt-14 text-center">
+                <a href="/#menu" class="inline-flex items-center gap-2 rounded-full bg-[#0b3d1e] px-9 py-4 text-lg font-bold text-white transition hover:bg-[#9a521c] active:scale-95">View Menu <span aria-hidden="true">&rarr;</span></a>
+            </div>
         </div>
     </section>
 
-    {{-- ===================== DELIVERY ===================== --}}
+    {{-- ===================== DELIVERY : the journey ===================== --}}
     <section id="delivery" class="ovia-pattern relative scroll-mt-20 overflow-hidden">
-        <div class="mx-auto grid max-w-7xl items-center gap-4 px-5 pt-12 md:grid-cols-[1fr_1.1fr] md:pt-0 lg:px-8">
-            <div class="rv relative z-10 md:py-20">
-                <img src="{{ asset('images/logo.png') }}" alt="Ovia" class="w-64 max-w-full sm:w-80 lg:w-[26rem]">
-                <h2 class="mt-3 text-3xl font-extrabold sm:text-5xl">Straight to your Door..</h2>
+        <div class="mx-auto grid max-w-7xl items-center gap-10 px-5 py-16 md:py-24 lg:grid-cols-[1fr_1.05fr] lg:gap-6 lg:px-8">
 
-                <ol class="mt-6 flex flex-wrap gap-2 text-sm font-bold">
-                    @foreach(['Choose', 'Order', 'Enjoy'] as $n => $step)
-                        <li class="flex items-center gap-2 rounded-full bg-white/90 py-1.5 pl-1.5 pr-4 shadow-sm ring-1 ring-[#e3cdb3]">
-                            <span class="grid h-7 w-7 place-items-center rounded-full bg-[#0b3d1e] text-xs text-white">{{ $n + 1 }}</span>{{ $step }}
+            {{-- copy + route timeline --}}
+            <div class="rv relative z-10">
+                <img src="{{ asset('images/logo.png') }}" alt="Ovia" class="w-48 max-w-full sm:w-60">
+                <h2 class="mt-5 text-4xl font-extrabold leading-[.95] tracking-tight sm:text-6xl lg:text-7xl">Straight to <span class="text-[#9a521c]">your Door..</span></h2>
+
+                <ol class="relative mt-10 space-y-7 pl-14">
+                    {{-- the route line, with a dot that travels along it --}}
+                    <span class="absolute bottom-3 left-[1.15rem] top-3 w-0 border-l-2 border-dashed border-[#0b3d1e]/35"></span>
+                    <span class="absolute left-[.85rem] top-3 h-3 w-3 animate-[trip_4.5s_ease-in-out_infinite] rounded-full bg-[#f5a524] shadow-[0_0_0_6px_rgba(245,165,36,.25)]"></span>
+                    @foreach([
+                        ['Choose', 'Pick your favourites from the menu.'],
+                        ['Order', 'Confirm your location and place your order.'],
+                        ['Enjoy', 'Hot food at your door in less than 30 mins.'],
+                    ] as $n => $step)
+                        <li class="relative">
+                            <span class="absolute -left-14 top-0 grid h-10 w-10 place-items-center rounded-full bg-[#0b3d1e] font-extrabold text-[#fbf3e4] ring-4 ring-white">{{ $n + 1 }}</span>
+                            <p class="text-xl font-extrabold">{{ $step[0] }}</p>
+                            <p class="text-[#0b3d1e]/70">{{ $step[1] }}</p>
                         </li>
                     @endforeach
                 </ol>
-
-                <form action="/#menu" method="GET" class="relative mt-6 max-w-md">
-                    <input type="text" name="location" placeholder="Search your location.."
-                           class="h-14 w-full rounded-full border-2 border-[#0b3d1e] bg-white pl-6 pr-16 shadow-lg focus:outline-none focus:ring-2 focus:ring-[#9a521c]">
-                    <button class="absolute right-2 top-2 grid h-10 w-10 place-items-center rounded-full bg-[#9a521c] text-white transition hover:bg-[#0b3d1e] active:scale-90" aria-label="Search">
-                        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M21 21l-5-5m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                    </button>
-                </form>
             </div>
 
-            <div class="rv rv-r relative flex items-end justify-center self-end md:justify-end">
-                {{-- 30 mins sticker --}}
-                <div class="absolute left-2 top-4 z-20 grid h-24 w-24 animate-[wobble_4s_ease-in-out_infinite] place-content-center rounded-full bg-[#0b3d1e] text-center text-[#fbf3e4] shadow-xl ring-4 ring-[#f5a524] sm:h-28 sm:w-28 md:left-6 md:top-14">
-                    <span class="text-3xl font-extrabold leading-none text-[#f5a524] sm:text-4xl">30</span>
-                    <span class="text-[10px] font-bold tracking-widest sm:text-xs">MINS OR LESS</span>
+            {{-- stage: rider breaking out of a disc + "where to?" card --}}
+            <div class="rv rv-r relative mx-auto w-full max-w-xl lg:max-w-none">
+                <div class="relative aspect-[1/.9]">
+                    <div class="absolute inset-x-[6%] bottom-[8%] top-[4%] rounded-full bg-[#9a521c]"></div>
+                    <div class="absolute inset-x-[2%] bottom-[4%] top-0 animate-[spin-slow_40s_linear_infinite] rounded-full border-2 border-dashed border-[#f5a524]"></div>
+                    <img src="{{ asset('images/rider.png') }}" alt="Ovia delivery rider" class="absolute bottom-[6%] left-1/2 z-10 w-[112%] max-w-none -translate-x-1/2 object-contain drop-shadow-2xl" loading="lazy">
+                    <div class="road absolute inset-x-[-10%] bottom-[5%] z-0 h-1.5"></div>
+
+                    <div class="absolute right-0 top-2 z-20 grid h-24 w-24 animate-[wobble_4s_ease-in-out_infinite] place-content-center rounded-full bg-[#0b3d1e] text-center text-[#fbf3e4] shadow-xl ring-4 ring-[#f5a524] sm:h-28 sm:w-28">
+                        <span class="text-3xl font-extrabold leading-none text-[#f5a524] sm:text-4xl">30</span>
+                        <span class="text-[10px] font-bold tracking-widest sm:text-xs">MINS OR LESS</span>
+                    </div>
                 </div>
-                <img src="{{ asset('images/rider.png') }}" alt="Ovia delivery rider" class="relative z-10 w-full max-w-lg object-contain md:w-[112%] md:max-w-none" loading="lazy">
-                {{-- moving road --}}
-                <div class="road absolute inset-x-0 bottom-1 h-1.5"></div>
+
+                <form action="/#menu" method="GET" class="relative z-20 -mt-2 flex items-center gap-2 rounded-full bg-white p-2 shadow-2xl ring-1 ring-[#e3cdb3] sm:-mt-6 sm:mx-6">
+                    <svg class="ml-3 h-5 w-5 shrink-0 text-[#9a521c]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-6.2-7-11a7 7 0 1114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                    <input type="text" name="location" placeholder="Search your location.." class="min-w-0 flex-1 bg-transparent px-1 py-3 text-[#0b3d1e] placeholder:text-[#0b3d1e]/50 focus:outline-none">
+                    <button class="shrink-0 rounded-full bg-[#0b3d1e] px-6 py-3 font-bold text-white transition hover:bg-[#9a521c] active:scale-95">Deliver here</button>
+                </form>
             </div>
         </div>
     </section>
 
-    {{-- ===================== ROOFTOP POOL ===================== --}}
-    <section class="rv relative overflow-hidden bg-white">
-        <div class="relative h-80 overflow-hidden sm:h-96 md:ml-[28%] md:h-[28rem] md:rounded-l-[6rem]">
-            <div class="absolute inset-0 scale-110 bg-cover bg-center transition-transform duration-[2500ms] ease-out [.in_&]:scale-100" style="background-image:url('{{ asset('images/rooftop.jpg') }}')"></div>
-            <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
+    {{-- ===================== ROOFTOP POOL : collage ===================== --}}
+    <section class="relative isolate overflow-hidden rounded-t-[2.5rem] bg-[#0b3d1e] text-[#fbf3e4] md:rounded-t-[5rem]">
+        <div class="absolute inset-0 -z-10" style="background: linear-gradient(rgba(11,61,30,.9), rgba(11,61,30,.96)), url('{{ asset('images/restaurant.jpg') }}') center/cover no-repeat, #0b3d1e;"></div>
+        <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_80%_30%,rgba(245,165,36,.25),transparent_55%)]"></div>
+        {{-- ghost word --}}
+        <div class="stroke-text pointer-events-none absolute -bottom-6 left-0 -z-10 w-full select-none whitespace-nowrap text-center text-[26vw] font-extrabold uppercase leading-none lg:-bottom-14 lg:text-[19vw]" aria-hidden="true">Rooftop</div>
 
-            {{-- spinning badge --}}
-            <div class="absolute bottom-4 right-4 h-24 w-24 md:bottom-8 md:right-10 md:h-32 md:w-32">
-                <svg class="absolute inset-0 h-full w-full animate-[spin-slow_20s_linear_infinite]" viewBox="0 0 200 200" aria-hidden="true">
-                    <defs><path id="ovia-ring3" d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0"/></defs>
-                    <circle cx="100" cy="100" r="100" fill="#0b3d1e"/>
-                    <text fill="#fbf3e4" font-size="16" font-weight="800" letter-spacing="3"><textPath href="#ovia-ring3" textLength="548" lengthAdjust="spacing">ROOFTOP ✦ POOL ✦ ROOFTOP ✦ POOL ✦</textPath></text>
-                </svg>
-                <span class="absolute inset-[26%] grid place-items-center rounded-full bg-[#f5a524] text-2xl md:text-3xl">🏊</span>
+        <div class="mx-auto grid max-w-7xl items-center gap-14 px-5 py-20 md:py-32 lg:min-h-[860px] lg:grid-cols-[.9fr_1.1fr] lg:gap-8 lg:px-8">
+
+            <div class="rv relative z-10">
+                <p class="text-xs font-extrabold uppercase tracking-[.3em] text-[#f5a524] sm:text-sm">✦ Ovia rooftop</p>
+                <h2 class="mt-4 font-extrabold uppercase leading-[.9] tracking-tight">
+                    <span class="block text-[clamp(2.8rem,8vw,6.5rem)]">Roof top</span>
+                    <span class="block text-[clamp(2.8rem,8vw,6.5rem)] text-[#f5a524]">Swimming</span>
+                    <span class="block text-[clamp(2.8rem,8vw,6.5rem)]">Pool <span class="stroke-text !text-transparent" style="-webkit-text-stroke-color: rgba(251,243,228,.7)">Burch</span></span>
+                </h2>
+                <span class="mt-7 block h-1.5 w-24 rounded bg-[#f5a524]"></span>
+                <a href="/promotions" class="mt-8 inline-flex items-center gap-2 rounded-full bg-[#f5a524] px-8 py-3.5 font-extrabold text-[#0b3d1e] transition hover:bg-amber-300 active:scale-95">See today's offers <span aria-hidden="true">&rarr;</span></a>
             </div>
-        </div>
 
-        <div class="absolute left-0 top-1/2 w-[74%] -translate-y-1/2 rounded-r-[2rem] bg-[#0b3d1e] px-6 py-8 text-white shadow-2xl sm:px-10 sm:py-12 md:left-[8%] md:w-[38%] md:rounded-[2rem]">
-            <p class="text-xs font-extrabold uppercase tracking-[.3em] text-[#f5a524]">✦ Ovia rooftop</p>
-            <h2 class="mt-3 text-2xl font-extrabold uppercase leading-tight sm:text-4xl">Roof top swimming pool Burch</h2>
-            <span class="mt-5 block h-1.5 w-20 rounded bg-[#f5a524]"></span>
+            {{-- collage: arch + circle + tilted print (public/images/rooftop-1.jpg, -2.jpg, -3.jpg) --}}
+            <div class="relative mx-auto h-[540px] w-full max-w-xl sm:h-[640px] lg:h-[700px] lg:max-w-none">
+                <div class="rv absolute right-[4%] top-0 h-[76%] w-[60%]">
+                    <div class="h-full w-full animate-[floaty_7s_ease-in-out_infinite] overflow-hidden rounded-b-[2rem] rounded-t-full border-4 border-[#f5a524]/80 bg-[#9a521c]/40 bg-cover bg-center shadow-2xl" style="background-image:url('{{ asset('images/rooftop-1.jpg') }}')"></div>
+                </div>
+
+                <div class="rv absolute bottom-[2%] left-0 w-[46%]" style="transition-delay:.15s">
+                    <div class="aspect-square w-full animate-[floaty_6s_ease-in-out_infinite_1s] rounded-full border-[10px] border-[#0b3d1e] bg-[#9a521c]/40 bg-cover bg-center shadow-2xl ring-2 ring-[#fbf3e4]/60" style="background-image:url('{{ asset('images/rooftop-2.jpg') }}')"></div>
+                </div>
+
+                <div class="rv absolute bottom-0 right-0 w-[42%]" style="transition-delay:.3s">
+                    <div class="rotate-6 bg-[#fbf3e4] p-2 pb-8 shadow-2xl transition duration-500 hover:rotate-0 sm:p-3 sm:pb-12">
+                        <div class="aspect-[4/5] w-full bg-[#9a521c]/40 bg-cover bg-center" style="background-image:url('{{ asset('images/rooftop-3.jpg') }}')"></div>
+                    </div>
+                </div>
+
+                {{-- spinning badge --}}
+                <div class="absolute left-[2%] top-[6%] z-20 h-24 w-24 sm:h-32 sm:w-32">
+                    <svg class="absolute inset-0 h-full w-full animate-[spin-slow_20s_linear_infinite]" viewBox="0 0 200 200" aria-hidden="true">
+                        <defs><path id="ovia-ring3" d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0"/></defs>
+                        <circle cx="100" cy="100" r="100" fill="#f5a524"/>
+                        <text fill="#0b3d1e" font-size="16" font-weight="800" letter-spacing="3"><textPath href="#ovia-ring3" textLength="548" lengthAdjust="spacing">ROOFTOP ✦ POOL ✦ ROOFTOP ✦ POOL ✦</textPath></text>
+                    </svg>
+                    <span class="absolute inset-[27%] grid place-items-center rounded-full bg-[#0b3d1e] text-2xl sm:text-3xl">🏊</span>
+                </div>
+            </div>
         </div>
     </section>
 </div>
