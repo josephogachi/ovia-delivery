@@ -80,7 +80,7 @@
             <nav class="hidden md:flex items-center gap-5 lg:gap-8" aria-label="Main">
                 @foreach($links as $i => [$label, $href, $pattern])
                     @php $active = $pattern && request()->is($pattern); @endphp
-                    @if($i > 0)<span class="text-[10px] text-[#f5a524]" aria-hidden="true">✦</span>@endif
+                    @if($i > 0)<span class="h-1 w-1 rounded-full bg-[#f5a524]" aria-hidden="true"></span>@endif
                     <a href="{{ $href }}" class="group relative py-2 text-base lg:text-lg font-bold {{ $active ? 'text-[#9a521c]' : 'text-[#0b3d1e]' }} transition-colors hover:text-[#9a521c]">
                         {{ $label }}
                         <span class="absolute inset-x-0 -bottom-0.5 h-0.5 origin-center bg-[#f5a524] transition-transform duration-300 {{ $active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100' }}"></span>
@@ -118,7 +118,7 @@
                     @php $active = $pattern && request()->is($pattern); @endphp
                     <a href="{{ $href }}" @click="open = false"
                        class="flex items-center justify-between border-b border-white/15 py-4 font-serif text-4xl {{ $active ? 'italic text-[#f5a524]' : '' }}">
-                        {{ $label }}<span class="text-sm text-[#f5a524]" aria-hidden="true">✦</span>
+                        {{ $label }}<span class="text-[#f5a524]" aria-hidden="true">&rarr;</span>
                     </a>
                 @endforeach
                 <a href="/admin" class="mt-6 inline-block text-sm font-bold uppercase tracking-widest text-[#f5a524]">Login</a>
@@ -180,7 +180,7 @@
                     <h4 class="mb-4 text-xs font-extrabold uppercase tracking-[.3em] text-[#f5a524]">Follow</h4>
                     <nav class="flex flex-col gap-1.5">
                         @foreach(['Facebook', 'Instagram', 'Tiktok'] as $social)
-                            <a href="#" class="group inline-flex items-center gap-1.5 hover:text-[#f5a524] transition-colors">{{ $social }}<span class="text-xs opacity-0 -translate-x-1 transition group-hover:opacity-100 group-hover:translate-x-0" aria-hidden="true">↗</span></a>
+                            <a href="#" class="group inline-flex items-center gap-1.5 hover:text-[#f5a524] transition-colors">{{ $social }}<span class="text-xs opacity-0 -translate-x-1 transition group-hover:opacity-100 group-hover:translate-x-0" aria-hidden="true">&rarr;</span></a>
                         @endforeach
                     </nav>
                 </div>
