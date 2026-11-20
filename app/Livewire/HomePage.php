@@ -13,6 +13,9 @@ class HomePage extends Component
     /** IDs of the random items used by the hero wheel (picked once so they stay stable). */
     public array $heroIds = [];
 
+    /** Live food search typed in the hero. */
+    public string $search = '';
+
     public function mount(): void
     {
         $this->heroIds = MenuItem::where('is_available', true)
@@ -83,7 +86,17 @@ class HomePage extends Component
             ->map(fn ($p) => ['id' => $p->id, 'title' => $p->title ?? $p->name ?? 'Promotion'] + $this->promoMedia($p))
             ->all();
 
+        $term = trim($this->search);
+        $results = strlen($term) >= 2
+            ? MenuItem::where('is_available', true)
+                ->where('name', 'like', '%' . $term . '%')
+                ->with('category')
+                ->limit(6)
+                ->get()
+            : collect();
+
         return view('livewire.home-page', [
+            'results'    => $results,
             'categories' => Category::where('is_active', true)->get(),
             'heroData'   => $heroData,
             'promotions' => $promotions,
