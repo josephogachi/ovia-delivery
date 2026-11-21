@@ -138,10 +138,7 @@ class CheckoutPage extends Component
         CartService::clear();
         $this->dispatch('cart-updated');
 
-        // Next step: send the M-Pesa prompt for $order here.
-        session()->flash('success', "Order #{$order->id} placed. We are preparing it.");
-
-        return redirect('/account/orders');
+        return redirect()->route('checkout.pay', $order);
     }
 
     public function render()
