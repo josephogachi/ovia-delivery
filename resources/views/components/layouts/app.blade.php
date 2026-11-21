@@ -90,7 +90,23 @@
 
             {{-- actions --}}
             <div class="flex items-center gap-2 sm:gap-3">
-                <a href="/admin" class="hidden lg:block text-sm font-bold text-[#0b3d1e] hover:text-[#9a521c] transition-colors">Login</a>
+                @guest('customer')
+                    <a href="/login" class="hidden lg:block text-sm font-bold text-[#0b3d1e] hover:text-[#9a521c] transition-colors">Login</a>
+                    <a href="/register" class="hidden lg:inline-flex rounded-full border border-[#0b3d1e] px-5 py-2.5 text-sm font-bold text-[#0b3d1e] transition hover:bg-[#0b3d1e] hover:text-white">Sign up</a>
+                @else
+                    <div class="relative hidden lg:block" x-data="{ menu: false }" @click.outside="menu = false" @keydown.escape="menu = false">
+                        <button @click="menu = !menu" class="flex items-center gap-2 text-sm font-bold text-[#0b3d1e] hover:text-[#9a521c] transition-colors">
+                            <span class="grid h-9 w-9 place-items-center rounded-full bg-[#0b3d1e] text-white">{{ strtoupper(mb_substr(auth('customer')->user()->name, 0, 1)) }}</span>
+                            {{ auth('customer')->user()->firstName() }}
+                        </button>
+                        <div x-show="menu" x-cloak x-transition class="absolute right-0 top-full z-50 mt-3 w-48 border border-[#e3cdb3] bg-white py-2 shadow-xl">
+                            <form method="POST" action="/logout">
+                                @csrf
+                                <button class="w-full px-4 py-2.5 text-left text-sm font-bold text-[#0b3d1e] hover:bg-[#fbf3e4]">Logout</button>
+                            </form>
+                        </div>
+                    </div>
+                @endguest
                 <a href="/checkout" class="grid h-11 w-11 place-items-center rounded-full border border-[#0b3d1e]/20 text-[#0b3d1e] transition hover:bg-[#0b3d1e] hover:text-white" aria-label="Cart">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                 </a>
@@ -121,7 +137,18 @@
                         {{ $label }}<span class="text-[#f5a524]" aria-hidden="true">&rarr;</span>
                     </a>
                 @endforeach
-                <a href="/admin" class="mt-6 inline-block text-sm font-bold uppercase tracking-widest text-[#f5a524]">Login</a>
+                @guest('customer')
+                    <div class="mt-6 flex gap-6 text-sm font-bold uppercase tracking-widest text-[#f5a524]">
+                        <a href="/login">Login</a>
+                        <a href="/register">Sign up</a>
+                    </div>
+                @else
+                    <form method="POST" action="/logout" class="mt-6 flex items-center gap-4">
+                        @csrf
+                        <span class="text-[#fbf3e4]">Hi, {{ auth('customer')->user()->firstName() }}</span>
+                        <button class="text-sm font-bold uppercase tracking-widest text-[#f5a524]">Logout</button>
+                    </form>
+                @endguest
             </nav>
 
             <div class="space-y-1 px-5 pb-8 pt-6 text-sm">
