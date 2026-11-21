@@ -100,7 +100,9 @@
                             {{ auth('customer')->user()->firstName() }}
                         </button>
                         <div x-show="menu" x-cloak x-transition class="absolute right-0 top-full z-50 mt-3 w-48 border border-[#e3cdb3] bg-white py-2 shadow-xl">
-                            <form method="POST" action="/logout">
+                            <a href="/account" class="block px-4 py-2.5 text-sm font-bold text-[#0b3d1e] hover:bg-[#fbf3e4]">My account</a>
+                            <a href="/account/orders" class="block px-4 py-2.5 text-sm font-bold text-[#0b3d1e] hover:bg-[#fbf3e4]">My orders</a>
+                            <form method="POST" action="/logout" class="mt-1 border-t border-[#e3cdb3] pt-1">
                                 @csrf
                                 <button class="w-full px-4 py-2.5 text-left text-sm font-bold text-[#0b3d1e] hover:bg-[#fbf3e4]">Logout</button>
                             </form>
@@ -143,7 +145,11 @@
                         <a href="/register">Sign up</a>
                     </div>
                 @else
-                    <form method="POST" action="/logout" class="mt-6 flex items-center gap-4">
+                    <div class="mt-6 flex gap-6 text-sm font-bold uppercase tracking-widest text-[#f5a524]">
+                        <a href="/account" @click="open = false">My account</a>
+                        <a href="/account/orders" @click="open = false">My orders</a>
+                    </div>
+                    <form method="POST" action="/logout" class="mt-4 flex items-center gap-4">
                         @csrf
                         <span class="text-[#fbf3e4]">Hi, {{ auth('customer')->user()->firstName() }}</span>
                         <button class="text-sm font-bold uppercase tracking-widest text-[#f5a524]">Logout</button>
