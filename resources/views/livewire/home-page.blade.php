@@ -251,32 +251,49 @@
         </div>
     </section>
 
-    {{-- ===================== DELIVERY ===================== --}}
-    <section id="delivery" class="ovia-pattern scroll-mt-24">
-        <div class="mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 md:py-24 lg:grid-cols-2 lg:gap-16 lg:px-8">
-            <div class="rv">
+    {{-- ===================== DELIVERY + APP ===================== --}}
+    <section id="delivery" class="ovia-pattern scroll-mt-24 overflow-hidden">
+        <div class="mx-auto grid max-w-7xl items-end gap-4 px-5 lg:grid-cols-[1.05fr_.95fr] lg:gap-10 lg:px-8">
+
+            <div class="rv self-center py-14 md:py-24">
                 <h2 class="text-4xl font-extrabold leading-[.95] tracking-tight text-[#0b3d1e] sm:text-6xl">Straight to <span class="text-[#9a521c]">your door..</span></h2>
 
-                <ol class="mt-10 grid gap-6 sm:grid-cols-3 lg:grid-cols-1">
-                    @foreach([['Choose', 'Pick from the menu.'], ['Order', 'Place your order.'], ['Enjoy', 'Hot at your door.']] as $n => $step)
-                        <li class="flex items-center gap-4">
-                            <span class="grid h-12 w-12 shrink-0 place-items-center bg-[#0b3d1e] text-lg font-extrabold text-white">{{ $n + 1 }}</span>
-                            <div>
-                                <p class="text-lg font-extrabold text-[#0b3d1e]">{{ $step[0] }}</p>
-                                <p class="text-sm text-[#0b3d1e]/70">{{ $step[1] }}</p>
-                            </div>
+                <ol class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-[#0b3d1e]">
+                    @foreach(['Choose', 'Order', 'Enjoy'] as $n => $step)
+                        <li class="flex items-center gap-3">
+                            <span class="grid h-8 w-8 place-items-center bg-[#0b3d1e] text-sm font-extrabold text-white">{{ $n + 1 }}</span>
+                            <span class="text-lg font-bold">{{ $step }}</span>
                         </li>
+                        @if(! $loop->last)<li class="hidden h-px w-8 bg-[#0b3d1e]/30 sm:block" aria-hidden="true"></li>@endif
                     @endforeach
                 </ol>
 
-                <a href="/#menu" class="mt-10 inline-block rounded-full bg-[#0b3d1e] px-8 py-3.5 font-bold text-white transition hover:bg-[#9a521c] active:scale-95">Start your order</a>
-            </div>
-
-            <div class="rv rv-r">
-                <div class="flex aspect-[5/4] items-end justify-center bg-[#9a521c] px-4 pt-4 sm:px-8 sm:pt-8">
-                    <img src="{{ asset('images/rider.png') }}" alt="Ovia delivery rider" class="max-h-full w-full object-contain object-bottom" loading="lazy">
+                <div class="mt-10 border-t border-[#0b3d1e]/15 pt-8">
+                    <p class="text-sm font-bold uppercase tracking-[.25em] text-[#9a521c]">Get the Ovia app</p>
+                    <div class="mt-4 flex flex-wrap gap-3">
+                        {{-- point these to the PWA install flow later --}}
+                        <a href="#" data-pwa-install="ios" class="inline-flex items-center gap-3 rounded-xl bg-black px-5 py-2.5 text-white transition hover:bg-[#0b3d1e]">
+                            <svg class="h-8 w-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+                            <span class="leading-tight"><span class="block text-[10px] uppercase tracking-wide">Download on the</span><span class="block text-xl font-bold">App Store</span></span>
+                        </a>
+                        <a href="#" data-pwa-install="android" class="inline-flex items-center gap-3 rounded-xl bg-black px-5 py-2.5 text-white transition hover:bg-[#0b3d1e]">
+                            <svg class="h-8 w-8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22.018 13.298l-3.919 2.218-3.515-3.493 3.543-3.521 3.891 2.202a1.49 1.49 0 0 1 0 2.594zM1.337.924a1.486 1.486 0 0 0-.112.568v21.017c0 .217.045.419.124.6l11.155-11.087L1.337.924zm12.207 10.065l3.258-3.238L3.45.195a1.466 1.466 0 0 0-.946-.179l11.04 10.973zm0 2.067l-11 10.933c.298.036.612-.016.906-.183l13.324-7.54-3.23-3.21z"/></svg>
+                            <span class="leading-tight"><span class="block text-[10px] uppercase tracking-wide">Get it on</span><span class="block text-xl font-bold">Google Play</span></span>
+                        </a>
+                    </div>
                 </div>
             </div>
+
+            {{-- rider on the road, with a flat amber square behind --}}
+            <div class="rv rv-r relative flex min-h-[300px] items-end justify-center sm:min-h-[420px]">
+                <span class="absolute bottom-0 right-2 aspect-square w-[78%] bg-[#f5a524]" aria-hidden="true"></span>
+                <img src="{{ asset('images/rider.png') }}" alt="Ovia delivery rider" class="relative z-10 w-[92%] object-contain object-bottom" loading="lazy">
+            </div>
+        </div>
+
+        {{-- the road --}}
+        <div class="relative h-5 bg-[#0b3d1e]" aria-hidden="true">
+            <span class="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2" style="background: repeating-linear-gradient(90deg, #f5a524 0 28px, transparent 28px 52px)"></span>
         </div>
     </section>
 
