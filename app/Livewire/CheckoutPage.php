@@ -2,79 +2,152 @@
 
 namespace App\Livewire;
 
+use App\Models\Customer;
+use App\Models\MenuItem;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Services\CartService;
+use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 
+#[Title('Checkout - Ovia')]
 class CheckoutPage extends Component
 {
-    public $customer_name;
-    public $customer_phone;
-    public $delivery_address;
-    public $notes;
+    public string $customer_name = '';
+    public string $customer_phone = '';
+    public string $delivery_address = '';
+    public string $notes = '';
 
-    protected $rules = [
-        'customer_name' => 'required|string|max:255',
-        'customer_phone' => 'required|string|regex:/^(?:254|\+254|0)?(7[0-9]{8}|1[0-9]{8})$/',
-        'delivery_address' => 'required|string',
-    ];
+    public string $cartError = '';
+
+    public function mount(): void
+    {
+        $customer = auth('customer')->user();
+
+        $this->customer_name  = $customer->name;
+        $this->customer_phone = str_starts_with($customer->phone, '254') ? '0' . substr($customer->phone, 3) : $customer->phone;
+
+        // reuse the last delivery address
+        $this->delivery_address = (string) $customer->orders()->latest()->value('delivery_address');
+    }
+
+    protected function rules(): array
+    {
+        return [
+            'customer_name'    => 'required|string|max:100',
+            'customer_phone'   => ['required', function ($attribute, $value, $fail) {
+                if (! Customer::isValidPhone(Customer::normalizePhone($value))) {
+                    $fail('Enter a valid Kenyan phone number, e.g. 0712 345 678.');
+                }
+            }],
+            'delivery_address' => 'required|string|max:500',
+            'notes'            => 'nullable|string|max:500',
+        ];
+    }
+
+    protected function messages(): array
+    {
+        return [
+            'customer_name.required'    => 'Enter your name.',
+            'customer_phone.required'   => 'Enter your phone number.',
+            'delivery_address.required' => 'Tell us where to deliver.',
+        ];
+    }
+
+    public function increment(int $id): void
+    {
+        $line = CartService::getCart()[$id] ?? null;
+        if ($line) {
+            CartService::setQuantity($id, $line['quantity'] + 1);
+            $this->dispatch('cart-updated');
+        }
+    }
+
+    public function decrement(int $id): void
+    {
+        $line = CartService::getCart()[$id] ?? null;
+        if ($line) {
+            CartService::setQuantity($id, $line['quantity'] - 1);
+            $this->dispatch('cart-updated');
+        }
+    }
+
+    public function remove(int $id): void
+    {
+        CartService::remove($id);
+        $this->dispatch('cart-updated');
+    }
 
     public function placeOrder()
     {
+        $this->cartError = '';
         $this->validate();
 
         $cart = CartService::getCart();
         if (empty($cart)) {
-            session()->flash('error', 'Your cart is empty.');
+            $this->cartError = 'Your cart is empty.';
             return;
         }
 
-        // 1. Create the Parent Order
-        $order = Order::create([
-            'customer_name' => $this->customer_name,
-            'customer_phone' => $this->formatPhoneNumber($this->customer_phone),
-            'delivery_address' => $this->delivery_address,
-            'notes' => $this->notes,
-            'total_amount' => CartService::getTotal(),
-            'order_status' => 'new',
-            'payment_status' => 'pending',
-        ]);
+        // Re-check every dish against the database: still available, current price.
+        $menuItems = MenuItem::whereIn('id', array_keys($cart))->where('is_available', true)->get()->keyBy('id');
 
-        // 2. Attach the specific foods to the order
-        foreach ($cart as $item) {
-            OrderItem::create([
-                'order_id' => $order->id,
-                'menu_item_id' => $item['id'],
-                'quantity' => $item['quantity'],
-                'unit_price' => $item['price'],
+        $gone = [];
+        foreach ($cart as $id => $line) {
+            if (! $menuItems->has($id)) {
+                $gone[] = $line['name'];
+                CartService::remove($id);
+            }
+        }
+        if ($gone) {
+            $this->cartError = implode(', ', $gone) . ' is no longer available and was removed from your cart.';
+            return;
+        }
+
+        $customer = auth('customer')->user();
+
+        $order = DB::transaction(function () use ($cart, $menuItems, $customer) {
+            $total = 0;
+            $lines = [];
+
+            foreach ($cart as $id => $line) {
+                $price = (float) $menuItems[$id]->active_price;
+                $total += $price * $line['quantity'];
+                $lines[] = ['menu_item_id' => $id, 'quantity' => $line['quantity'], 'unit_price' => $price];
+            }
+
+            $order = Order::create([
+                'customer_id'      => $customer->id,
+                'customer_name'    => trim($this->customer_name),
+                'customer_phone'   => Customer::normalizePhone($this->customer_phone),
+                'delivery_address' => trim($this->delivery_address),
+                'notes'            => $this->notes !== '' ? trim($this->notes) : null,
+                'total_amount'     => $total,
+                'order_status'     => 'new',
+                'payment_status'   => 'pending',
             ]);
-        }
 
-        // 3. Clear the cart and redirect to the upcoming M-Pesa payment page
+            foreach ($lines as $line) {
+                OrderItem::create($line + ['order_id' => $order->id]);
+            }
+
+            return $order;
+        });
+
         CartService::clear();
-        
-        // For now, redirect to home. In the next step, we will route to M-Pesa push.
-        return redirect('/')->with('success', 'Order placed successfully! Preparing for payment.');
-    }
+        $this->dispatch('cart-updated');
 
-    private function formatPhoneNumber($phone)
-    {
-        // Normalizes Kenyan numbers to 254XXXXXXXXX for Safaricom Daraja API
-        $phone = preg_replace('/[^0-9]/', '', $phone);
-        if (str_starts_with($phone, '0')) {
-            return '254' . substr($phone, 1);
-        }
-        if (str_starts_with($phone, '7') || str_starts_with($phone, '1')) {
-            return '254' . $phone;
-        }
-        return $phone;
+        // Next step: send the M-Pesa prompt for $order here.
+        session()->flash('success', "Order #{$order->id} placed. We are preparing it.");
+
+        return redirect('/account/orders');
     }
 
     public function render()
     {
         return view('livewire.checkout-page', [
-            'cart' => CartService::getCart(),
+            'cart'  => CartService::getCart(),
             'total' => CartService::getTotal(),
         ]);
     }
