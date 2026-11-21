@@ -226,24 +226,22 @@
                 <span class="mx-auto mt-4 block h-1 w-16 bg-[#f5a524]"></span>
             </div>
 
-            <div class="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 lg:gap-y-14">
+            <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4 lg:gap-x-8 lg:gap-y-12">
                 @forelse($categories as $cat)
-                    @php $tint = ['#f6ead8', '#fde7bd', '#dcebdf', '#f3dccb'][$loop->index % 4]; @endphp
                     <div class="rv" style="transition-delay: {{ ($loop->index % 4) * 80 }}ms">
-                        <a href="/#menu" class="group flex flex-col items-center text-center">
-                            <div class="relative aspect-square w-full max-w-[220px]">
-                                <span class="absolute inset-0 rounded-full" style="background: {{ $tint }}"></span>
-                                <span class="absolute -inset-2 rounded-full border-2 border-transparent border-r-[#f5a524] border-t-[#f5a524] transition duration-700 group-hover:rotate-180"></span>
-                                <div class="absolute inset-[10%] grid place-items-center">
-                                    @if($cat->image)
-                                        <img src="{{ asset('storage/'.$cat->image) }}" alt="{{ $cat->name }}" class="max-h-full max-w-full object-contain drop-shadow-lg transition duration-500 group-hover:scale-110">
-                                    @else
-                                        <span class="text-5xl font-extrabold text-[#0b3d1e]/60">{{ substr($cat->name, 0, 1) }}</span>
-                                    @endif
-                                </div>
+                        <a href="/#menu" class="group block">
+                            <div class="relative aspect-square overflow-hidden bg-[#f6ead8]">
+                                @if($cat->image)
+                                    <img src="{{ asset('storage/'.$cat->image) }}" alt="{{ $cat->name }}" class="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110" loading="lazy">
+                                @else
+                                    <span class="absolute inset-0 grid place-items-center text-6xl font-extrabold text-[#0b3d1e]/50">{{ substr($cat->name, 0, 1) }}</span>
+                                @endif
+                                <span class="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-[#f5a524] transition-transform duration-500 group-hover:scale-x-100"></span>
                             </div>
-                            <h3 class="mt-5 text-lg font-extrabold text-[#0b3d1e] md:text-xl">{{ $cat->name }}</h3>
-                            <span class="mt-1 text-sm font-bold text-[#9a521c] group-hover:underline">Order now &rsaquo;</span>
+                            <div class="mt-4 flex items-center justify-between gap-3">
+                                <h3 class="truncate text-lg font-extrabold text-[#0b3d1e] md:text-xl">{{ $cat->name }}</h3>
+                                <span class="shrink-0 text-[#9a521c] transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
+                            </div>
                         </a>
                     </div>
                 @empty
