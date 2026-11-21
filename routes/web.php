@@ -1,5 +1,7 @@
 <?php
 
+use App\Livewire\Account\Orders;
+use App\Livewire\Account\Profile;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
 use App\Livewire\CheckoutPage;
@@ -28,3 +30,9 @@ Route::post('/logout', function () {
 
 // An account is required to place an order
 Route::get('/checkout', CheckoutPage::class)->middleware('auth:customer');
+
+// Customer account area
+Route::middleware('auth:customer')->prefix('account')->group(function () {
+    Route::get('/', Profile::class)->name('account');
+    Route::get('/orders', Orders::class)->name('account.orders');
+});
