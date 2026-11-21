@@ -115,3 +115,11 @@ return [
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
 ];
+'guards' => [
+    // ...existing web guard
+    'customer' => ['driver' => 'session', 'provider' => 'customers'],
+],
+'providers' => [
+    // ...existing users provider
+    'customers' => ['driver' => 'eloquent', 'model' => App\Models\Customer::class],
+],
