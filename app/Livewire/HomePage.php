@@ -28,6 +28,15 @@ class HomePage extends Component
 
     public function addToCart($itemId)
     {
+        // An account is required to order: remember the dish, send the guest to login,
+        // and the login/register page adds it to the cart afterwards.
+        if (! auth('customer')->check()) {
+            session(['pending_item' => $itemId]);
+
+            return redirect()->guest(route('login'))
+                ->with('status', 'Please login or create an account to place your order.');
+        }
+
         CartService::add($itemId, 1);
 
         $this->dispatch('cart-updated');
