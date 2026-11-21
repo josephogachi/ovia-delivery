@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class Customer extends Authenticatable
@@ -33,6 +34,11 @@ class Customer extends Authenticatable
     public static function isValidPhone(string $normalized): bool
     {
         return (bool) preg_match('/^254[17]\d{8}$/', $normalized);
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
     }
 
     public function firstName(): string
