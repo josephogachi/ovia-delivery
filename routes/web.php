@@ -5,7 +5,9 @@ use App\Livewire\Account\Profile;
 use App\Livewire\Auth\Login;
 use App\Livewire\Auth\Register;
 use App\Livewire\CheckoutPage;
+use App\Http\Controllers\MpesaCallbackController;
 use App\Livewire\HomePage;
+use App\Livewire\PaymentPage;
 use App\Livewire\PromotionDetail;
 use App\Livewire\PromotionsPage;
 use Illuminate\Support\Facades\Auth;
@@ -30,6 +32,14 @@ Route::post('/logout', function () {
 
 // An account is required to place an order
 Route::get('/checkout', CheckoutPage::class)->middleware('auth:customer');
+Route::get('/checkout/pay/{order}', PaymentPage::class)->middleware('auth:customer')->name('checkout.pay');
+
+// Safaricom calls this (no CSRF, protected by the secret in the URL)
+Route::post('/mpesa/callback/{secret}', [MpesaCallbackController::class, 'handle'])
+    ->withoutMiddleware([
+        \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class,
+        \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+    ]);
 
 // Customer account area
 Route::middleware('auth:customer')->prefix('account')->group(function () {
