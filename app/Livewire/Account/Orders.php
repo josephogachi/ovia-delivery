@@ -35,7 +35,7 @@ class Orders extends Component
     public function render()
     {
         return view('livewire.account.orders', [
-            'orders' => auth('customer')->user()->orders()->with('items')->latest()->paginate(6),
+            'orders' => auth('customer')->user()->orders()->with('items.menuItem')->latest()->paginate(6),
         ]);
     }
 }

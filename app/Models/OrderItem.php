@@ -8,6 +8,11 @@ class OrderItem extends Model
 {
     protected $guarded = [];
 
+    public function order()
+    {
+        return $this->belongsTo(Order::class);
+    }
+
     public function menuItem()
     {
         return $this->belongsTo(MenuItem::class);
