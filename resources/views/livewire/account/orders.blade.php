@@ -30,6 +30,9 @@
 
             <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#e3cdb3] px-5 py-3 sm:px-6">
                 <button @click="open = !open" class="text-sm font-bold text-[#9a521c] hover:underline" x-text="open ? 'Hide items' : 'View items ({{ $order->items->count() }})'"></button>
+                @if(in_array($order->payment_status, ['pending', 'failed'], true))
+                    <a href="{{ route('checkout.pay', $order) }}" class="rounded-full bg-[#f5a524] px-5 py-2 text-sm font-extrabold text-[#0b3d1e] transition hover:bg-amber-300">Pay now</a>
+                @endif
                 <button wire:click="reorder({{ $order->id }})" wire:loading.attr="disabled" wire:target="reorder({{ $order->id }})"
                         class="rounded-full border border-[#0b3d1e] px-5 py-2 text-sm font-bold text-[#0b3d1e] transition hover:bg-[#0b3d1e] hover:text-white disabled:opacity-60">Order again</button>
             </div>
