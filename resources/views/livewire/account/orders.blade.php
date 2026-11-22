@@ -10,9 +10,9 @@
             $raw    = $order->order_status;
             $status = strtolower((string) (is_object($raw) ? ($raw->value ?? $raw->name ?? '') : $raw));
             $badge  = match (true) {
-                str_contains($status, 'deliver') || str_contains($status, 'complete') || str_contains($status, 'paid') => 'bg-green-100 text-green-800',
+                $status === 'delivered' || str_contains($status, 'complete') => 'bg-green-100 text-green-800',
                 str_contains($status, 'cancel') || str_contains($status, 'fail')      => 'bg-red-100 text-red-800',
-                str_contains($status, 'way') || str_contains($status, 'prepar') || str_contains($status, 'confirm') || $status === 'new' || $status === 'pending' => 'bg-amber-100 text-amber-800',
+                str_contains($status, 'out_for') || str_contains($status, 'prepar') || str_contains($status, 'confirm') || $status === 'new' || $status === 'pending' => 'bg-amber-100 text-amber-800',
                 default                                                               => 'bg-gray-100 text-gray-700',
             };
             $total  = $order->total_amount;
@@ -24,7 +24,7 @@
                     <p class="text-lg font-extrabold text-[#0b3d1e]">Order #{{ $order->getAttribute('order_number') ?? $order->id }}</p>
                     <p class="text-sm text-[#0b3d1e]/60">{{ $order->created_at->format('d M Y, g:i A') }} &middot; Payment {{ $order->payment_status }}</p>
                 </div>
-                <span class="px-3 py-1 text-xs font-extrabold uppercase tracking-wider {{ $badge }}">{{ $status !== '' ? $status : 'new' }}</span>
+                <span class="px-3 py-1 text-xs font-extrabold uppercase tracking-wider {{ $badge }}">{{ $status !== '' ? str_replace('_', ' ', $status) : 'new' }}</span>
                 <p class="text-xl font-extrabold text-[#0b3d1e]">Ksh. {{ number_format($total, 0) }}</p>
             </div>
 
