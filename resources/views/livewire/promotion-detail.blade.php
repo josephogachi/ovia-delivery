@@ -1,54 +1,69 @@
-<div class="max-w-6xl mx-auto px-4 py-8">
-    <!-- Hero Banner -->
-    <div class="w-full h-80 rounded-3xl overflow-hidden mb-12 relative shadow-md">
-        @php
-            $ext = pathinfo($promotion->media_path, PATHINFO_EXTENSION);
-            $isVideo = in_array(strtolower($ext), ['mp4', 'webm', 'mov']);
-        @endphp
-        
-        @if($isVideo)
-            <video src="{{ asset('storage/' . $promotion->media_path) }}" autoplay loop muted playsinline class="w-full h-full object-cover"></video>
-        @else
-            <img src="{{ asset('storage/' . $promotion->media_path) }}" class="w-full h-full object-cover">
-        @endif
-        
-        <div class="absolute inset-0 bg-black/40 flex items-center justify-center">
-            <div class="text-center text-white">
-                <h1 class="text-5xl font-bold mb-2">{{ $promotion->title }}</h1>
-                @if($promotion->discount_percentage)
-                    <span class="bg-amber-500 text-black px-4 py-1 rounded-full font-bold text-sm uppercase tracking-wide">
-                        {{ number_format($promotion->discount_percentage, 0) }}% OFF
-                    </span>
-                @endif
-            </div>
+<div class="mx-auto max-w-7xl px-5 py-10 sm:py-14 lg:px-8">
+    <a href="/promotions" wire:navigate class="text-sm font-bold text-[#9a521c] hover:underline">&larr; All offers</a>
+
+    {{-- offer --}}
+    <div class="mt-6 grid items-center gap-8 lg:grid-cols-[1.2fr_.8fr] lg:gap-14">
+        <div class="aspect-video overflow-hidden rounded-2xl bg-[#9a521c]">
+            <x-promo-media :promo="$promotion" class="h-full w-full object-cover" />
+        </div>
+
+        <div>
+            @if($promotion->discount_percentage)
+                <span class="inline-block bg-[#f5a524] px-4 py-2 text-sm font-extrabold uppercase tracking-wide text-[#0b3d1e]">{{ number_format($promotion->discount_percentage, 0) }}% off</span>
+            @endif
+            <h1 class="mt-4 text-4xl font-extrabold leading-[1.02] tracking-tight text-[#0b3d1e] sm:text-5xl">{{ $promotion->title }}</h1>
+
+            @if($promotion->getAttribute('description'))
+                <p class="mt-4 text-lg text-[#0b3d1e]/75">{{ $promotion->getAttribute('description') }}</p>
+            @endif
+
+            @if($promotion->start_date || $promotion->end_date)
+                <p class="mt-5 text-sm font-bold uppercase tracking-[.2em] text-[#9a521c]">
+                    @if($promotion->start_date && $promotion->end_date)
+                        {{ $promotion->start_date->format('d M') }} &ndash; {{ $promotion->end_date->format('d M Y') }}
+                    @elseif($promotion->end_date)
+                        Until {{ $promotion->end_date->format('d M Y') }}
+                    @else
+                        From {{ $promotion->start_date->format('d M Y') }}
+                    @endif
+                </p>
+            @endif
         </div>
     </div>
 
-    <!-- Discounted Items Grid -->
-    <h2 class="text-2xl font-bold mb-8 text-green-900">Featured in this Offer</h2>
-    <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+    {{-- dishes in the offer --}}
+    <h2 class="mt-16 text-3xl font-extrabold tracking-tight text-[#0b3d1e]">Included in this offer</h2>
+    <span class="mt-3 block h-1 w-14 bg-[#f5a524]"></span>
+
+    <div class="mt-10 grid grid-cols-2 gap-4 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
         @forelse($promotion->menuItems as $item)
-            <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 relative">
-                @if($item->image)
-                    <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->name }}" class="w-full h-48 object-cover">
-                @endif
-                
-                <div class="p-4">
-                    <h3 class="text-lg font-bold mt-1 text-gray-900">{{ $item->name }}</h3>
-                    <div class="flex justify-between items-center mt-4">
-                        <div class="flex flex-col">
-                            <!-- Show strikethrough original price if discounted -->
-                            @if($item->active_price < $item->price)
-                                <span class="text-xs text-gray-400 line-through">KES {{ number_format($item->price, 0) }}</span>
-                            @endif
-                            <span class="font-bold text-green-900">KES {{ number_format($item->active_price, 0) }}</span>
+            @php $discounted = $item->active_price < $item->price; @endphp
+            <div wire:key="item-{{ $item->id }}" class="group flex flex-col border border-[#e3cdb3] bg-white">
+                <div class="relative aspect-square overflow-hidden bg-[#f6ead8]">
+                    @if($item->image)
+                        <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->name }}" class="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110" loading="lazy">
+                    @endif
+                    @if($discounted)
+                        <span class="absolute left-0 top-3 bg-[#f5a524] px-3 py-1 text-xs font-extrabold uppercase text-[#0b3d1e]">Offer</span>
+                    @endif
+                </div>
+
+                <div class="flex flex-1 flex-col p-4">
+                    <p class="text-xs font-bold uppercase tracking-wider text-[#9a521c]">{{ $item->category->name ?? 'Menu' }}</p>
+                    <h3 class="mt-1 text-lg font-extrabold leading-tight text-[#0b3d1e]">{{ $item->name }}</h3>
+
+                    <div class="mt-auto flex items-end justify-between gap-2 pt-4">
+                        <div>
+                            @if($discounted)<p class="text-xs text-[#0b3d1e]/50 line-through">Ksh. {{ number_format($item->price, 0) }}</p>@endif
+                            <p class="text-lg font-extrabold text-[#0b3d1e]">Ksh. {{ number_format($item->active_price, 0) }}</p>
                         </div>
-                        <button class="bg-amber-900 text-white px-4 py-2 rounded-full text-sm font-medium hover:bg-amber-800 transition-colors">Add</button>
+                        <button wire:click="addToCart({{ $item->id }})" wire:loading.attr="disabled"
+                                class="rounded-full bg-[#0b3d1e] px-5 py-2 text-sm font-bold text-white transition hover:bg-[#9a521c] active:scale-95 disabled:opacity-60">Add</button>
                     </div>
                 </div>
             </div>
         @empty
-            <p class="text-gray-500 col-span-full">No specific items have been linked to this promotion yet.</p>
+            <p class="col-span-full text-[#0b3d1e]/60">No dishes have been linked to this offer yet.</p>
         @endforelse
     </div>
 </div>
