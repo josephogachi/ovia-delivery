@@ -35,7 +35,7 @@
                 @empty
                     <div class="py-10 text-center">
                         <p class="font-bold text-[#0b3d1e]">Your cart is empty.</p>
-                        <a href="/#menu" class="mt-4 inline-block rounded-full bg-[#0b3d1e] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#9a521c]">Browse the menu</a>
+                        <a href="/menu" class="mt-4 inline-block rounded-full bg-[#0b3d1e] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#9a521c]">Browse the menu</a>
                     </div>
                 @endforelse
             </div>
