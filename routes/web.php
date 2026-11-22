@@ -7,6 +7,7 @@ use App\Livewire\Auth\Register;
 use App\Livewire\CheckoutPage;
 use App\Http\Controllers\MpesaCallbackController;
 use App\Livewire\HomePage;
+use App\Livewire\MenuPage;
 use App\Livewire\PaymentPage;
 use App\Livewire\PromotionDetail;
 use App\Livewire\PromotionsPage;
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomePage::class);
+Route::get('/menu', MenuPage::class)->name('menu');
 Route::get('/promotions', PromotionsPage::class);
 Route::get('/promotions/{promotion}', PromotionDetail::class);
 
