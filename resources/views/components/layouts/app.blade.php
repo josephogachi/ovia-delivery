@@ -24,7 +24,7 @@
         $infoMail  = 'info@ovia.co.ke';
         $links = [
             ['Home',    '/',            '/'],
-            ['Menu',    '/#menu',       null],
+            ['Menu',    '/menu',        'menu*'],
             ['Offers',  '/promotions',  'promotions*'],
             ['Service', '/#delivery',   null],
             ['Order',   '/checkout',    'checkout'],
@@ -112,7 +112,7 @@
                 <a href="/checkout" class="grid h-11 w-11 place-items-center rounded-full border border-[#0b3d1e]/20 text-[#0b3d1e] transition hover:bg-[#0b3d1e] hover:text-white" aria-label="Cart">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
                 </a>
-                <a href="/#menu" class="hidden sm:inline-flex items-center rounded-full bg-[#f5a524] px-6 py-3 font-extrabold text-[#0b3d1e] transition hover:bg-amber-300 active:scale-95">Order now</a>
+                <a href="/menu" class="hidden sm:inline-flex items-center rounded-full bg-[#f5a524] px-6 py-3 font-extrabold text-[#0b3d1e] transition hover:bg-amber-300 active:scale-95">Order now</a>
                 <button class="md:hidden grid h-11 w-11 place-items-center rounded-full bg-[#0b3d1e] text-white" @click="open = true" aria-label="Open menu">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 8h16M4 16h10"/></svg>
                 </button>
@@ -161,7 +161,7 @@
                 <a href="tel:{{ $phone }}" class="block font-semibold">{{ $phone }}</a>
                 <a href="mailto:{{ $orderMail }}" class="block">{{ $orderMail }}</a>
                 <p class="text-[#fbf3e4]/70">Chania Avenue, Kilimani</p>
-                <a href="/#menu" @click="open = false" class="mt-5 block rounded-full bg-[#f5a524] py-3.5 text-center text-base font-extrabold text-[#0b3d1e]">Order now</a>
+                <a href="/menu" class="mt-5 block rounded-full bg-[#f5a524] py-3.5 text-center text-base font-extrabold text-[#0b3d1e]">Order now</a>
             </div>
         </div>
     </header>
@@ -201,7 +201,7 @@
                 <div>
                     <h4 class="mb-4 text-xs font-extrabold uppercase tracking-[.3em] text-[#f5a524]">Explore</h4>
                     <nav class="flex flex-col gap-1.5">
-                        <a href="/#menu" class="hover:text-[#f5a524] transition-colors">Menu</a>
+                        <a href="/menu" class="hover:text-[#f5a524] transition-colors">Menu</a>
                         <a href="/promotions" class="hover:text-[#f5a524] transition-colors">Offers</a>
                         <a href="#" class="hover:text-[#f5a524] transition-colors">Download Menu</a>
                         <a href="#" class="hover:text-[#f5a524] transition-colors">About us</a>
