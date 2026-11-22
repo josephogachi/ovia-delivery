@@ -2,9 +2,9 @@
 
 namespace App\Livewire;
 
-use App\Livewire\Concerns\AddsToCart;
 use App\Models\Category;
 use App\Models\MenuItem;
+use App\Services\CartService;
 use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -12,8 +12,6 @@ use Livewire\Component;
 #[Title('Menu - Ovia')]
 class MenuPage extends Component
 {
-    use AddsToCart;
-
     private const PER_PAGE = 12;
 
     #[Url(as: 'category', except: '')]
@@ -46,6 +44,30 @@ class MenuPage extends Component
         $this->limit += self::PER_PAGE;
     }
 
+    /** Adds one portion and stays on the menu (guests are sent to login first). */
+    public function add(int $id)
+    {
+        if (! auth('customer')->check()) {
+            session(['pending_item' => $id]);
+
+            return redirect()->guest(route('login'))
+                ->with('status', 'Please login or create an account to place your order.');
+        }
+
+        CartService::add($id, 1);
+        $this->dispatch('cart-updated');
+    }
+
+    public function decrement(int $id): void
+    {
+        $line = CartService::getCart()[$id] ?? null;
+
+        if ($line) {
+            CartService::setQuantity($id, $line['quantity'] - 1);
+            $this->dispatch('cart-updated');
+        }
+    }
+
     public function render()
     {
         $term = trim($this->search);
@@ -63,6 +85,9 @@ class MenuPage extends Component
             'categories' => Category::where('is_active', true)->get(),
             'items'      => $query->orderBy('name')->limit($this->limit)->get(),
             'total'      => $total,
+            'cart'       => CartService::getCart(),
+            'cartCount'  => CartService::count(),
+            'cartTotal'  => CartService::getTotal(),
         ]);
     }
 }
