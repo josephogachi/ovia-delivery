@@ -5,7 +5,7 @@
     @if($promotions->isEmpty())
         <div class="mt-12 border border-[#e3cdb3] bg-[#fbf3e4] px-6 py-16 text-center">
             <p class="text-2xl font-extrabold text-[#0b3d1e]">No offers right now</p>
-            <a href="/#menu" class="mt-6 inline-block rounded-full bg-[#0b3d1e] px-8 py-3.5 font-bold text-white transition hover:bg-[#9a521c]">Browse the menu</a>
+            <a href="/menu" class="mt-6 inline-block rounded-full bg-[#0b3d1e] px-8 py-3.5 font-bold text-white transition hover:bg-[#9a521c]">Browse the menu</a>
         </div>
     @else
         <div class="mt-12 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
