@@ -11,8 +11,6 @@ class OrdersChart extends ChartWidget
 
     protected static ?int $sort = 2;
 
-    protected int | string | array $columnSpan = 'full';
-
     protected function getType(): string
     {
         return 'bar';
