@@ -229,7 +229,7 @@
             <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4 lg:gap-x-8 lg:gap-y-12">
                 @forelse($categories as $cat)
                     <div class="rv" style="transition-delay: {{ ($loop->index % 4) * 80 }}ms">
-                        <a href="/#menu" class="group block">
+                        <a href="/menu?category={{ $cat->id }}" class="group block">
                             <div class="relative aspect-square overflow-hidden bg-[#f6ead8]">
                                 @if($cat->image)
                                     <img src="{{ asset('storage/'.$cat->image) }}" alt="{{ $cat->name }}" class="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110" loading="lazy">
