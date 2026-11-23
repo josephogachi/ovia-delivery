@@ -99,8 +99,12 @@ class OrderResource extends Resource
                     ->label(fn (Order $record) => 'Mark ' . strtolower(Order::STATUS_LABELS[$record->nextStatus()] ?? ''))
                     ->icon('heroicon-o-arrow-right-circle')
                     ->color('success')
-                    ->visible(fn (Order $record) => $record->nextStatus() !== null)
-                    ->action(fn (Order $record) => $record->update(['order_status' => $record->nextStatus()])),
+                    ->visible(fn (Order $record) => auth()->user()->canAdvance($record))
+                    ->action(function (Order $record) {
+                        if (auth()->user()->canAdvance($record)) {
+                            $record->update(['order_status' => $record->nextStatus()]);
+                        }
+                    }),
                 Tables\Actions\ViewAction::make(),
             ]);
     }
