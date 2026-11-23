@@ -109,9 +109,7 @@
                         </div>
                     </div>
                 @endguest
-                <a href="/checkout" class="grid h-11 w-11 place-items-center rounded-full border border-[#0b3d1e]/20 text-[#0b3d1e] transition hover:bg-[#0b3d1e] hover:text-white" aria-label="Cart">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                </a>
+                <livewire:cart-drawer />
                 <a href="/menu" class="hidden sm:inline-flex items-center rounded-full bg-[#f5a524] px-6 py-3 font-extrabold text-[#0b3d1e] transition hover:bg-amber-300 active:scale-95">Order now</a>
                 <button class="md:hidden grid h-11 w-11 place-items-center rounded-full bg-[#0b3d1e] text-white" @click="open = true" aria-label="Open menu">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 8h16M4 16h10"/></svg>
