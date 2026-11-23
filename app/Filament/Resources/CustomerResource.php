@@ -51,7 +51,7 @@ class CustomerResource extends Resource
                 Tables\Columns\TextColumn::make('phone')->searchable()->formatStateUsing(fn ($state) => self::localPhone($state)),
                 Tables\Columns\TextColumn::make('email')->searchable()->placeholder('-')->toggleable(),
                 Tables\Columns\TextColumn::make('orders_count')->label('Orders')->sortable(),
-                Tables\Columns\TextColumn::make('spent')->label('Paid so far')->sortable()
+                Tables\Columns\TextColumn::make('spent')->label('Paid so far')->sortable()->visible(fn () => auth()->user()->hasPermission('dashboard.revenue'))
                     ->formatStateUsing(fn ($state) => 'Ksh. ' . number_format((float) $state, 0)),
                 Tables\Columns\TextColumn::make('created_at')->label('Joined')->date('d M Y')->sortable(),
             ])
