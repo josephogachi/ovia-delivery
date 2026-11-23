@@ -10,6 +10,12 @@ use Filament\Widgets\TableWidget as BaseWidget;
 
 class LatestOrders extends BaseWidget
 {
+
+    public static function canView(): bool
+    {
+        return auth()->user()?->hasPermission('orders.view') ?? false;
+    }
+
     protected static ?int $sort = 4;
 
     protected static ?string $heading = 'Latest orders';
