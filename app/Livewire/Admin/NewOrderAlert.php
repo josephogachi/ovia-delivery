@@ -19,7 +19,7 @@ class NewOrderAlert extends Component
 
     public function check(): void
     {
-        if (! auth()->check()) {
+        if (! auth()->check() || ! auth()->user()->hasPermission('orders.alerts')) {
             return;
         }
 
