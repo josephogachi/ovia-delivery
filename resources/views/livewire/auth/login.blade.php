@@ -27,7 +27,10 @@
                 </div>
 
                 <div x-data="{ show: false }">
-                    <label for="password" class="mb-1.5 block text-sm font-bold text-[#0b3d1e]">Password</label>
+                    <div class="mb-1.5 flex items-center justify-between">
+                        <label for="password" class="block text-sm font-bold text-[#0b3d1e]">Password</label>
+                        <a href="/forgot-password" class="text-sm font-bold text-[#9a521c] hover:underline">Forgot password?</a>
+                    </div>
                     <div class="relative">
                         <input id="password" :type="show ? 'text' : 'password'" wire:model="password" autocomplete="current-password"
                                class="w-full rounded-xl border border-[#0b3d1e]/25 bg-white py-3.5 pl-4 pr-20 text-[#0b3d1e] focus:border-[#0b3d1e] focus:outline-none focus:ring-2 focus:ring-[#f5a524]/60">
