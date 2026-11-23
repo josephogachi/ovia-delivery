@@ -7,6 +7,12 @@ use Filament\Widgets\ChartWidget;
 
 class OrdersChart extends ChartWidget
 {
+
+    public static function canView(): bool
+    {
+        return auth()->user()?->hasPermission('orders.view') ?? false;
+    }
+
     protected static ?string $heading = 'Orders, last 7 days';
 
     protected static ?int $sort = 2;
