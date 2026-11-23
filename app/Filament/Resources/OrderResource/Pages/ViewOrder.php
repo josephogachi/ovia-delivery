@@ -21,7 +21,7 @@ class ViewOrder extends ViewRecord
                 ->label(fn () => 'Mark ' . strtolower(Order::STATUS_LABELS[$this->record->nextStatus()] ?? ''))
                 ->icon('heroicon-o-arrow-right-circle')
                 ->color('success')
-                ->visible(fn () => $this->record->nextStatus() !== null)
+                ->visible(fn () => auth()->user()->canAdvance($this->record))
                 ->action(function () {
                     $this->record->update(['order_status' => $this->record->nextStatus()]);
                     Notification::make()->title('Order updated')->success()->send();
@@ -31,7 +31,7 @@ class ViewOrder extends ViewRecord
                 ->label('Mark as paid')
                 ->icon('heroicon-o-banknotes')
                 ->color('warning')
-                ->visible(fn () => $this->record->payment_status !== 'paid')
+                ->visible(fn () => $this->record->payment_status !== 'paid' && auth()->user()->hasPermission('orders.mark_paid'))
                 ->form([
                     TextInput::make('mpesa_receipt')->label('M-Pesa code (optional)')->maxLength(30),
                 ])
@@ -45,7 +45,7 @@ class ViewOrder extends ViewRecord
                 ->icon('heroicon-o-x-circle')
                 ->color('danger')
                 ->requiresConfirmation()
-                ->visible(fn () => ! in_array($this->record->order_status, ['delivered', 'cancelled'], true))
+                ->visible(fn () => auth()->user()->hasPermission('orders.cancel') && ! in_array($this->record->order_status, ['delivered', 'cancelled'], true))
                 ->action(function () {
                     $this->record->update(['order_status' => 'cancelled']);
                     Notification::make()->title('Order cancelled')->success()->send();
