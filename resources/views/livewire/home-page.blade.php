@@ -219,33 +219,73 @@
     @endif
 
     {{-- ===================== CATEGORIES ===================== --}}
-    <section id="menu" class="scroll-mt-24 bg-white py-16 md:py-24">
+    <section id="menu" class="relative isolate scroll-mt-24 overflow-hidden bg-white py-16 md:py-24">
+        {{-- faint outlined word behind the section --}}
+        <span class="pointer-events-none absolute -right-6 top-6 -z-10 hidden select-none whitespace-nowrap text-[11rem] font-extrabold uppercase leading-none text-transparent [-webkit-text-stroke:2px_rgba(11,61,30,0.06)] lg:block" aria-hidden="true">Menu</span>
+        {{-- soft amber glow --}}
+        <span class="pointer-events-none absolute -left-40 top-1/3 -z-10 h-96 w-96 rounded-full bg-[#f5a524]/10 blur-3xl" aria-hidden="true"></span>
+
         <div class="mx-auto max-w-7xl px-5 lg:px-8">
-            <div class="rv mb-12 text-center md:mb-16">
-                <h2 class="text-3xl font-extrabold tracking-tight text-[#0b3d1e] md:text-5xl">Browse <span class="text-[#9a521c]">Menu</span> Categories</h2>
-                <span class="mx-auto mt-4 block h-1 w-16 bg-[#f5a524]"></span>
+
+            {{-- heading --}}
+            <div class="rv mb-12 flex flex-col gap-6 md:mb-16 md:flex-row md:items-end md:justify-between">
+                <div>
+                    <p class="flex items-center gap-3 text-xs font-extrabold uppercase tracking-[.3em] text-[#9a521c]">
+                        <span class="h-0.5 w-8 rounded-full bg-[#f5a524]" aria-hidden="true"></span>
+                        From our kitchen
+                    </p>
+                    <h2 class="mt-4 text-3xl font-extrabold leading-[1.05] tracking-tight text-[#0b3d1e] sm:text-4xl md:text-5xl">
+                        Browse <span class="text-[#9a521c]">Menu</span><br class="hidden sm:block"> Categories
+                    </h2>
+                </div>
+                <div class="max-w-sm md:text-right">
+                    <p class="text-[#0b3d1e]/70">Pick a category and get your favourites at your door in less than 30 mins.</p>
+                    <a href="/menu" class="group mt-4 inline-flex items-center gap-2 rounded-full bg-[#0b3d1e] px-6 py-3 text-sm font-extrabold text-white transition hover:bg-[#9a521c] active:scale-95">
+                        View full menu
+                        <span class="transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
+                    </a>
+                </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4 lg:gap-x-8 lg:gap-y-12">
+            {{-- category plates --}}
+            <div class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4 lg:gap-8">
                 @forelse($categories as $cat)
                     <div class="rv" style="transition-delay: {{ ($loop->index % 4) * 80 }}ms">
-                        <a href="/menu?category={{ $cat->id }}" class="group block">
-                            <div class="relative aspect-square overflow-hidden bg-[#f6ead8]">
-                                @if($cat->image)
-                                    <img src="{{ asset('storage/'.$cat->image) }}" alt="{{ $cat->name }}" class="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110" loading="lazy">
-                                @else
-                                    <span class="absolute inset-0 grid place-items-center text-6xl font-extrabold text-[#0b3d1e]/50">{{ substr($cat->name, 0, 1) }}</span>
-                                @endif
-                                <span class="absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 bg-[#f5a524] transition-transform duration-500 group-hover:scale-x-100"></span>
+                        <a href="/menu?category={{ $cat->id }}"
+                           class="group relative flex h-full flex-col items-center rounded-[1.75rem] bg-[#fbf3e4] px-3 pb-5 pt-9 text-center ring-1 ring-[#e3cdb3] transition duration-500 hover:-translate-y-1.5 hover:bg-[#0b3d1e] hover:shadow-[0_24px_50px_-20px_rgba(11,61,30,0.6)] hover:ring-[#0b3d1e] focus-visible:-translate-y-1.5 focus-visible:bg-[#0b3d1e] sm:rounded-[2rem] sm:px-5 sm:pb-6">
+
+                            {{-- index number --}}
+                            <span class="absolute left-4 top-3.5 text-[11px] font-extrabold tracking-widest text-[#9a521c] transition-colors group-hover:text-[#f5a524] sm:left-5 sm:top-4 sm:text-xs" aria-hidden="true">
+                                {{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}
+                            </span>
+
+                            {{-- plate: amber disc + dashed ring + photo (echoes the hero) --}}
+                            <div class="relative aspect-square w-[78%]">
+                                <span class="absolute inset-0 translate-x-[7%] translate-y-[7%] rounded-full bg-[#f5a524] transition-transform duration-500 group-hover:translate-x-0 group-hover:translate-y-0" aria-hidden="true"></span>
+                                <span class="absolute -inset-[7%] rounded-full border-2 border-dashed border-[#0b3d1e]/15 transition duration-700 group-hover:rotate-90 group-hover:border-white/25" aria-hidden="true"></span>
+                                <div class="relative h-full w-full overflow-hidden rounded-full bg-white shadow-[0_18px_30px_-12px_rgba(0,0,0,0.35)] ring-4 ring-white">
+                                    @if($cat->image)
+                                        <img src="{{ asset('storage/'.$cat->image) }}" alt="{{ $cat->name }}" loading="lazy"
+                                             class="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:rotate-6 group-hover:scale-110">
+                                    @else
+                                        <span class="absolute inset-0 grid place-items-center bg-[#f6ead8] text-5xl font-extrabold text-[#0b3d1e]/50 sm:text-6xl">{{ substr($cat->name, 0, 1) }}</span>
+                                    @endif
+                                </div>
                             </div>
-                            <div class="mt-4 flex items-center justify-between gap-3">
-                                <h3 class="truncate text-lg font-extrabold text-[#0b3d1e] md:text-xl">{{ $cat->name }}</h3>
-                                <span class="shrink-0 text-[#9a521c] transition-transform duration-300 group-hover:translate-x-1" aria-hidden="true">&rarr;</span>
-                            </div>
+
+                            {{-- name + action --}}
+                            <h3 class="mt-6 w-full truncate text-base font-extrabold text-[#0b3d1e] transition-colors group-hover:text-white sm:text-lg md:text-xl">{{ $cat->name }}</h3>
+                            <span class="mt-3 inline-flex items-center gap-1.5 rounded-full border border-[#0b3d1e]/20 px-3.5 py-1.5 text-xs font-bold text-[#0b3d1e] transition duration-300 group-hover:border-[#f5a524] group-hover:bg-[#f5a524] group-hover:text-[#0b3d1e]">
+                                Explore
+                                <span class="transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true">&rarr;</span>
+                            </span>
                         </a>
                     </div>
                 @empty
-                    <p class="col-span-full text-center text-gray-500">No categories available yet.</p>
+                    <div class="col-span-full rounded-[2rem] border-2 border-dashed border-[#e3cdb3] bg-[#fbf3e4] px-6 py-14 text-center">
+                        <p class="font-bold text-[#0b3d1e]">No categories available yet.</p>
+                        <p class="mt-1 text-sm text-[#0b3d1e]/60">Our menu is being prepared — check back soon.</p>
+                    </div>
                 @endforelse
             </div>
         </div>
