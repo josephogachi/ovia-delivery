@@ -2,7 +2,7 @@
 
     {{-- brand panel --}}
     <div class="relative isolate hidden flex-col justify-end overflow-hidden bg-[#0b3d1e] p-14 text-[#fbf3e4] lg:flex">
-        <div class="absolute inset-0 -z-10" style="background: linear-gradient(rgba(11,61,30,.88), rgba(11,61,30,.96)), url('{{ asset('images/restaurant.jpg') }}') center/cover no-repeat, #0b3d1e;"></div>
+        <div class="absolute inset-0 -z-10" style="background: linear-gradient(rgba(11,61,30,.88), rgba(11,61,30,.96)), url('{{ asset('images/rooftopview.jpg') }}') center/cover no-repeat, #0b3d1e;"></div>
         <span class="absolute right-14 top-14 h-24 w-24 bg-[#f5a524]" aria-hidden="true"></span>
         <h1 class="max-w-md text-6xl font-extrabold uppercase leading-[.95] tracking-tight">Welcome <span class="text-[#f5a524]">back</span></h1>
         <p class="mt-5 max-w-sm text-lg text-[#f1d9b5]">Log in to order your favorite foods.</p>
