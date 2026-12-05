@@ -24,6 +24,15 @@ class PromotionDetail extends Component
 
     public function render()
     {
-        return view('livewire.promotion-detail')->title($this->promotion->title . ' - Ovia');
+        $promotion = $this->promotion;
+
+        return view('livewire.promotion-detail')
+            ->title($promotion->title . ' - Ovia')
+            ->layoutData([
+                'description' => $promotion->title . ' at Ovia'
+                    . ($promotion->discount_percentage ? ' - ' . number_format($promotion->discount_percentage, 0) . '% off selected items.' : '.')
+                    . ' Order online for delivery in Nairobi.',
+                'image'       => ($promotion->media_path && ! $promotion->isVideo()) ? asset('storage/' . ltrim($promotion->media_path, '/')) : null,
+            ]);
     }
 }
