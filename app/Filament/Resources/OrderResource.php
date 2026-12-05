@@ -141,6 +141,8 @@ class OrderResource extends Resource
                     TextEntry::make('line_total')->label('Total')
                         ->state(fn ($record) => self::money($record->unit_price * $record->quantity)),
                 ]),
+                TextEntry::make('subtotal')->label('Subtotal')->formatStateUsing(fn ($state) => self::money($state))->placeholder('-'),
+                TextEntry::make('delivery_fee')->label('Delivery fee')->formatStateUsing(fn ($state) => $state > 0 ? self::money($state) : 'Free'),
                 TextEntry::make('total_amount')->label('Order total')
                     ->formatStateUsing(fn ($state) => self::money($state))
                     ->weight(FontWeight::Bold)->size(TextEntrySize::Large),
