@@ -8,6 +8,7 @@ use App\Livewire\Auth\Register;
 use App\Livewire\Auth\ResetPassword;
 use App\Livewire\CheckoutPage;
 use App\Http\Controllers\MpesaCallbackController;
+use App\Http\Controllers\SeoController;
 use App\Livewire\HomePage;
 use App\Livewire\MenuPage;
 use App\Livewire\PaymentPage;
@@ -52,3 +53,12 @@ Route::middleware('auth:customer')->prefix('account')->group(function () {
     Route::get('/', Profile::class)->name('account');
     Route::get('/orders', Orders::class)->name('account.orders');
 });
+
+// Search engines
+Route::get('/robots.txt', [SeoController::class, 'robots']);
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap']);
+
+// Legal pages
+Route::view('/privacy', 'pages.privacy')->name('privacy');
+Route::view('/terms', 'pages.terms')->name('terms');
+Route::view('/cookies', 'pages.cookies')->name('cookies');
