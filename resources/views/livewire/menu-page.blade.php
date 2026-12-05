@@ -17,6 +17,12 @@
         </div>
     </section>
 
+    @unless($store['open'])
+        <div class="bg-[#f5a524] text-[#0b3d1e]">
+            <p class="mx-auto max-w-7xl px-5 py-3 text-sm font-bold lg:px-8">{{ $store['message'] }} You can still browse and fill your cart.</p>
+        </div>
+    @endunless
+
     {{-- categories (stay under the header while scrolling) --}}
     <div class="sticky top-[4.3rem] z-30 border-b border-[#0b3d1e]/10 bg-white/95 backdrop-blur">
         <div class="mx-auto max-w-7xl overflow-x-auto px-5 py-3 lg:px-8" style="scrollbar-width:none">
