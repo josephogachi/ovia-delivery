@@ -39,6 +39,7 @@ enum Role: string
      * customers.view / .reset_password see customers / set a new password for one
      * menu.manage / promotions.manage  dishes + categories / offers
      * dashboard.revenue                see money figures
+     * settings.manage                  opening hours and delivery fee
      * users.manage                     staff accounts and roles
      */
     public function permissions(): array
@@ -48,7 +49,7 @@ enum Role: string
             self::Manager => [
                 'orders.view', 'orders.alerts', 'orders.update_status', 'orders.deliver', 'orders.cancel', 'orders.mark_paid',
                 'customers.view', 'customers.reset_password',
-                'menu.manage', 'promotions.manage', 'dashboard.revenue',
+                'menu.manage', 'promotions.manage', 'dashboard.revenue', 'settings.manage',
             ],
             self::Kitchen => ['orders.view', 'orders.alerts', 'orders.update_status'],
             self::Rider   => ['orders.view', 'orders.deliver'],
