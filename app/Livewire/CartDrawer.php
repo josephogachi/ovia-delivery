@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Models\StoreSetting;
 use App\Services\CartService;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -42,10 +43,16 @@ class CartDrawer extends Component
 
     public function render()
     {
+        $subtotal = CartService::getTotal();
+        $fee      = $subtotal > 0 ? StoreSetting::current()->deliveryFeeFor($subtotal) : 0;
+
         return view('livewire.cart-drawer', [
-            'cart'  => CartService::getCart(),
-            'count' => CartService::count(),
-            'total' => CartService::getTotal(),
+            'cart'     => CartService::getCart(),
+            'count'    => CartService::count(),
+            'subtotal' => $subtotal,
+            'fee'      => $fee,
+            'total'    => $subtotal + $fee,
+            'store'    => StoreSetting::status(),
         ]);
     }
 }
