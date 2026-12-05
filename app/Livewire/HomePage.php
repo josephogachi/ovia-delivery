@@ -80,6 +80,7 @@ class HomePage extends Component
                 'telephone'   => config('ovia.phone'),
                 'priceRange'  => 'KES',
                 'hasMenu'     => url('/menu'),
+                'openingHoursSpecification' => \App\Models\StoreSetting::current()->schemaHours(),
                 'address'     => [
                     '@type'           => 'PostalAddress',
                     'streetAddress'   => config('ovia.street'),
