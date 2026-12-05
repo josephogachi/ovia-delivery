@@ -2,14 +2,16 @@
 
 namespace App\Livewire;
 
+use App\Livewire\Concerns\AddsToCart;
 use App\Models\Category;
 use App\Models\MenuItem;
 use App\Models\Promotion;
-use App\Services\CartService;
 use Livewire\Component;
 
 class HomePage extends Component
 {
+    use AddsToCart;
+
     /** IDs of the random items used by the hero wheel (picked once so they stay stable). */
     public array $heroIds = [];
 
@@ -24,53 +26,6 @@ class HomePage extends Component
             ->limit(5)
             ->pluck('id')
             ->all();
-    }
-
-    public function addToCart($itemId)
-    {
-        // An account is required to order: remember the dish, send the guest to login,
-        // and the login/register page adds it to the cart afterwards.
-        if (! auth('customer')->check()) {
-            session(['pending_item' => $itemId]);
-
-            return redirect()->guest(route('login'))
-                ->with('status', 'Please login or create an account to place your order.');
-        }
-
-        CartService::add($itemId, 1);
-
-        $this->dispatch('cart-updated');
-
-        return redirect('/checkout');
-    }
-
-    /** Find the promotion's image/video whatever the column is called, and say if it is a video. */
-    private function promoMedia(Promotion $promo): array
-    {
-        $fields = ['image', 'media', 'media_path', 'banner', 'banner_image', 'image_path',
-                   'video', 'video_path', 'thumbnail', 'photo', 'file'];
-
-        $path = null;
-        foreach ($fields as $field) {
-            $value = $promo->{$field} ?? null;
-            if (is_array($value)) {
-                $value = $value[0] ?? null;
-            }
-            if (! empty($value)) {
-                $path = $value;
-                break;
-            }
-        }
-
-        if (! $path) {
-            return ['url' => null, 'video' => false];
-        }
-
-        $url = preg_match('#^https?://#i', $path) ? $path : asset('storage/' . ltrim($path, '/'));
-        $isVideo = preg_match('/\.(mp4|webm|mov|ogg|m4v)(\?.*)?$/i', $path)
-            || strtolower((string) ($promo->media_type ?? $promo->type ?? '')) === 'video';
-
-        return ['url' => $url, 'video' => (bool) $isVideo];
     }
 
     public function render()
@@ -90,9 +45,14 @@ class HomePage extends Component
             ->values()
             ->all();
 
-        // Adjust the filter to your promotions table (e.g. starts_at / ends_at checks)
-        $promotions = Promotion::where('is_active', true)->latest()->get()
-            ->map(fn ($p) => ['id' => $p->id, 'title' => $p->title ?? $p->name ?? 'Promotion'] + $this->promoMedia($p))
+        // only offers that are switched on and within their dates
+        $promotions = Promotion::active()->latest()->get()
+            ->map(fn ($p) => [
+                'id'    => $p->id,
+                'title' => $p->title,
+                'url'   => $p->media_path ? asset('storage/' . ltrim($p->media_path, '/')) : null,
+                'video' => $p->isVideo(),
+            ])
             ->all();
 
         $term = trim($this->search);
@@ -109,6 +69,24 @@ class HomePage extends Component
             'categories' => Category::where('is_active', true)->get(),
             'heroData'   => $heroData,
             'promotions' => $promotions,
+        ])->layoutData([
+            'description' => config('ovia.description'),
+            'jsonLd'      => [
+                '@context'    => 'https://schema.org',
+                '@type'       => 'Restaurant',
+                'name'        => config('ovia.name'),
+                'url'         => url('/'),
+                'image'       => asset('images/og-image.jpg'),
+                'telephone'   => config('ovia.phone'),
+                'priceRange'  => 'KES',
+                'hasMenu'     => url('/menu'),
+                'address'     => [
+                    '@type'           => 'PostalAddress',
+                    'streetAddress'   => config('ovia.street'),
+                    'addressLocality' => config('ovia.city'),
+                    'addressCountry'  => 'KE',
+                ],
+            ],
         ]);
     }
 }
