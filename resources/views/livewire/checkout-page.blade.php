@@ -2,6 +2,10 @@
     <h1 class="text-4xl font-extrabold tracking-tight text-[#0b3d1e] sm:text-5xl">Checkout</h1>
     <span class="mt-4 block h-1 w-14 bg-[#f5a524]"></span>
 
+    @unless($store['open'])
+        <p class="mt-8 border-l-4 border-[#f5a524] bg-[#fbf3e4] px-4 py-3 text-sm font-bold text-[#0b3d1e]">{{ $store['message'] }} Your cart is saved.</p>
+    @endunless
+
     @if($cartError)
         <p class="mt-8 border-l-4 border-red-600 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">{{ $cartError }}</p>
     @endif
@@ -41,9 +45,16 @@
             </div>
 
             @if(count($cart))
-                <div class="flex items-center justify-between border-t-2 border-[#0b3d1e] pt-4">
-                    <span class="text-lg font-extrabold text-[#0b3d1e]">Total</span>
-                    <span class="text-2xl font-extrabold text-[#0b3d1e]">Ksh. {{ number_format($total, 0) }}</span>
+                <div class="space-y-2 border-t-2 border-[#0b3d1e] pt-4 text-[#0b3d1e]">
+                    <div class="flex items-center justify-between"><span>Subtotal</span><span class="font-bold">Ksh. {{ number_format($subtotal, 0) }}</span></div>
+                    <div class="flex items-center justify-between">
+                        <span>Delivery</span>
+                        <span class="font-bold">{{ $fee > 0 ? 'Ksh. ' . number_format($fee, 0) : 'Free' }}</span>
+                    </div>
+                    <div class="flex items-center justify-between pt-2">
+                        <span class="text-lg font-extrabold">Total</span>
+                        <span class="text-2xl font-extrabold">Ksh. {{ number_format($grandTotal, 0) }}</span>
+                    </div>
                 </div>
             @endif
         </aside>
@@ -80,9 +91,9 @@
                 @error('notes')<p class="mt-1.5 text-sm font-semibold text-red-700">{{ $message }}</p>@enderror
             </div>
 
-            <button type="submit" wire:loading.attr="disabled" @disabled(empty($cart))
+            <button type="submit" wire:loading.attr="disabled" @disabled(empty($cart) || ! $store['open'])
                     class="w-full rounded-full bg-[#0b3d1e] py-4 font-extrabold text-white transition hover:bg-[#9a521c] disabled:cursor-not-allowed disabled:opacity-50">
-                <span wire:loading.remove wire:target="placeOrder">Place order{{ count($cart) ? ' - Ksh. ' . number_format($total, 0) : '' }}</span>
+                <span wire:loading.remove wire:target="placeOrder">Place order{{ count($cart) ? ' - Ksh. ' . number_format($grandTotal, 0) : '' }}</span>
                 <span wire:loading wire:target="placeOrder">Placing order...</span>
             </button>
         </form>
