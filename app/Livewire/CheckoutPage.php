@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\MenuItem;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\StoreSetting;
 use App\Services\CartService;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Title;
@@ -82,6 +83,14 @@ class CheckoutPage extends Component
     public function placeOrder()
     {
         $this->cartError = '';
+
+        // the kitchen must be open (checked again here, on the server)
+        $store = StoreSetting::status();
+        if (! $store['open']) {
+            $this->cartError = $store['message'];
+            return;
+        }
+
         $this->validate();
 
         $cart = CartService::getCart();
@@ -106,16 +115,19 @@ class CheckoutPage extends Component
         }
 
         $customer = auth('customer')->user();
+        $settings = StoreSetting::current();
 
-        $order = DB::transaction(function () use ($cart, $menuItems, $customer) {
-            $total = 0;
+        $order = DB::transaction(function () use ($cart, $menuItems, $customer, $settings) {
+            $subtotal = 0;
             $lines = [];
 
             foreach ($cart as $id => $line) {
                 $price = (float) $menuItems[$id]->active_price;
-                $total += $price * $line['quantity'];
+                $subtotal += $price * $line['quantity'];
                 $lines[] = ['menu_item_id' => $id, 'quantity' => $line['quantity'], 'unit_price' => $price];
             }
+
+            $fee = $settings->deliveryFeeFor($subtotal);
 
             $order = Order::create([
                 'customer_id'      => $customer->id,
@@ -123,7 +135,9 @@ class CheckoutPage extends Component
                 'customer_phone'   => Customer::normalizePhone($this->customer_phone),
                 'delivery_address' => trim($this->delivery_address),
                 'notes'            => $this->notes !== '' ? trim($this->notes) : null,
-                'total_amount'     => $total,
+                'subtotal'         => $subtotal,
+                'delivery_fee'     => $fee,
+                'total_amount'     => $subtotal + $fee,
                 'order_status'     => 'new',
                 'payment_status'   => 'pending',
             ]);
@@ -143,9 +157,15 @@ class CheckoutPage extends Component
 
     public function render()
     {
+        $subtotal = CartService::getTotal();
+        $fee      = $subtotal > 0 ? StoreSetting::current()->deliveryFeeFor($subtotal) : 0;
+
         return view('livewire.checkout-page', [
-            'cart'  => CartService::getCart(),
-            'total' => CartService::getTotal(),
+            'cart'       => CartService::getCart(),
+            'subtotal'   => $subtotal,
+            'fee'        => $fee,
+            'grandTotal' => $subtotal + $fee,
+            'store'      => StoreSetting::status(),
         ]);
     }
 }
