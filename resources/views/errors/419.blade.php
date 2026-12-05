@@ -1,7 +1,6 @@
 @extends('errors.layout')
 
-@section('title', 'Page not found')
-@section('code', '404')
-@section('heading', 'Page not found')
-@section('message', 'That page does not exist or has moved.')
-@section('extra')<a href="/menu">See the menu</a>@endsection
+@section('title', 'Page expired')
+@section('code', '419')
+@section('heading', 'Page expired')
+@section('message', 'Your session timed out. Please go back, refresh the page and try again.')
