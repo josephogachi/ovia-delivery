@@ -13,6 +13,8 @@ class PromotionsPage extends Component
     {
         return view('livewire.promotions-page', [
             'promotions' => Promotion::active()->orderByDesc('created_at')->get(),
+        ])->layoutData([
+            'description' => 'Current offers and promotions from Ovia. Save on your favorite foods.',
         ]);
     }
 }
