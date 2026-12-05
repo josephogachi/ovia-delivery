@@ -4,46 +4,55 @@ namespace App\Livewire;
 
 use App\Models\Category;
 use App\Models\MenuItem;
+use App\Models\StoreSetting;
 use App\Services\CartService;
 use Livewire\Attributes\Title;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Title('Menu - Ovia')]
 class MenuPage extends Component
 {
+    private const PER_PAGE = 12;
+
+    #[Url(as: 'category', except: '')]
     public ?int $category = null;
+
+    #[Url(as: 'search', except: '')]
     public string $search = '';
-    public int $perPage = 12;
 
-    public function setCategory(?int $categoryId = null): void
-    {
-        $this->category = $categoryId;
-        $this->perPage = 12;
-    }
+    public int $limit = self::PER_PAGE;
 
-    public function clearFilters(): void
+    public function setCategory(?int $id): void
     {
-        $this->search = '';
-        $this->category = null;
-        $this->perPage = 12;
+        $this->category = $id;
+        $this->limit = self::PER_PAGE;
     }
 
     public function updatedSearch(): void
     {
-        $this->perPage = 12;
+        $this->limit = self::PER_PAGE;
+    }
+
+    public function clearFilters(): void
+    {
+        $this->reset(['category', 'search']);
+        $this->limit = self::PER_PAGE;
     }
 
     public function loadMore(): void
     {
-        $this->perPage += 12;
+        $this->limit += self::PER_PAGE;
     }
 
-    public function add(int $id): void
+    /** Adds one portion and stays on the menu (guests are sent to login first). */
+    public function add(int $id)
     {
         if (! auth('customer')->check()) {
             session(['pending_item' => $id]);
-            $this->redirect(route('login'));
-            return;
+
+            return redirect()->guest(route('login'))
+                ->with('status', 'Please login or create an account to place your order.');
         }
 
         CartService::add($id, 1);
@@ -62,35 +71,27 @@ class MenuPage extends Component
 
     public function render()
     {
-        $query = MenuItem::query()
-            ->where('is_available', true)
-            ->with('category')
-            ->orderBy('name');
-
-        if ($this->category) {
-            $query->where('category_id', $this->category);
-        }
-
         $term = trim($this->search);
-        if ($term !== '') {
-            $query->where(function ($q) use ($term) {
-                $q->where('name', 'like', '%' . $term . '%')
-                    ->orWhere('description', 'like', '%' . $term . '%');
-            });
-        }
+
+        $query = MenuItem::where('is_available', true)
+            ->with('category')
+            ->when($this->category, fn ($q) => $q->where('category_id', $this->category))
+            ->when($term !== '', fn ($q) => $q->where(function ($w) use ($term) {
+                $w->where('name', 'like', "%{$term}%")->orWhere('description', 'like', "%{$term}%");
+            }));
 
         $total = (clone $query)->count();
-        $items = $query->limit($this->perPage)->get();
 
         return view('livewire.menu-page', [
-            'categories' => Category::where('is_active', true)->orderBy('name')->get(),
-            'items'      => $items,
+            'categories' => Category::where('is_active', true)->get(),
+            'items'      => $query->orderBy('name')->limit($this->limit)->get(),
             'total'      => $total,
             'cart'       => CartService::getCart(),
             'cartCount'  => CartService::count(),
             'cartTotal'  => CartService::getTotal(),
+            'store'      => StoreSetting::status(),
         ])->layoutData([
-            'description' => 'Browse the Ovia menu and order your favorites for delivery in Nairobi.',
+            'description' => 'Browse the full Ovia menu and order online for delivery in Kilimani, Nairobi.',
         ]);
     }
 }
