@@ -55,10 +55,17 @@
 
             @if($count > 0)
                 <div class="border-t border-[#e3cdb3] px-6 py-5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-lg font-extrabold text-[#0b3d1e]">Total</span>
-                        <span class="text-2xl font-extrabold text-[#0b3d1e]">Ksh. {{ number_format($total, 0) }}</span>
+                    <div class="space-y-1 text-[#0b3d1e]">
+                        <div class="flex items-center justify-between text-sm"><span>Subtotal</span><span class="font-bold">Ksh. {{ number_format($subtotal, 0) }}</span></div>
+                        <div class="flex items-center justify-between text-sm"><span>Delivery</span><span class="font-bold">{{ $fee > 0 ? 'Ksh. ' . number_format($fee, 0) : 'Free' }}</span></div>
+                        <div class="flex items-center justify-between pt-1">
+                            <span class="text-lg font-extrabold">Total</span>
+                            <span class="text-2xl font-extrabold">Ksh. {{ number_format($total, 0) }}</span>
+                        </div>
                     </div>
+                    @unless($store['open'])
+                        <p class="mt-3 bg-[#fbf3e4] px-3 py-2 text-sm font-bold text-[#0b3d1e]">{{ $store['message'] }}</p>
+                    @endunless
                     <a href="/checkout" class="mt-4 block rounded-full bg-[#0b3d1e] py-4 text-center font-extrabold text-white transition hover:bg-[#9a521c]">Checkout</a>
                     <button type="button" @click="open = false" class="mt-3 w-full text-center text-sm font-bold text-[#9a521c] hover:underline">Continue browsing</button>
                 </div>
