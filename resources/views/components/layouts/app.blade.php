@@ -54,6 +54,7 @@
 <body id="top" class="bg-white text-gray-900 antialiased flex flex-col min-h-screen">
 
     @php
+        $store   = \App\Models\StoreSetting::status();
         $phone   = '07445567785';
         $orderMail = 'order@ovia.co.ke';
         $infoMail  = 'info@ovia.co.ke';
@@ -85,8 +86,12 @@
                     Chania Avenue, Kilimani
                 </span>
                 <span class="flex items-center gap-2 font-semibold">
-                    <span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#f5a524] opacity-75"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-[#f5a524]"></span></span>
-                    Open every day
+                    @if($store['open'])
+                        <span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#f5a524] opacity-75"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-[#f5a524]"></span></span>
+                    @else
+                        <span class="inline-flex h-2 w-2 rounded-full bg-red-400"></span>
+                    @endif
+                    {{ $store['label'] }}
                 </span>
             </div>
         </div>
@@ -219,7 +224,7 @@
                 <div class="col-span-2 sm:col-span-1">
                     <h4 class="mb-4 text-xs font-extrabold uppercase tracking-[.3em] text-[#f5a524]">Visit</h4>
                     <p class="font-serif text-xl leading-snug">Highlands Suites<br>Chania Avenue, Kilimani<br>Nairobi, Kenya</p>
-                    <p class="mt-3 text-sm text-[#fbf3e4]/75">Open every day</p>
+                    <p class="mt-3 text-sm text-[#fbf3e4]/75">{{ $store['label'] }}</p>
                 </div>
 
                 <div class="col-span-2 sm:col-span-1">
