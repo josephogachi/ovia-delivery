@@ -2,91 +2,95 @@
 
 namespace App\Livewire;
 
-use App\Livewire\Concerns\AddsToCart;
 use App\Models\Category;
 use App\Models\MenuItem;
-use App\Models\Promotion;
+use App\Services\CartService;
+use Livewire\Attributes\Title;
 use Livewire\Component;
 
-class HomePage extends Component
+#[Title('Menu - Ovia')]
+class MenuPage extends Component
 {
-    use AddsToCart;
-
-    /** IDs of the random items used by the hero wheel (picked once so they stay stable). */
-    public array $heroIds = [];
-
-    /** Live food search typed in the hero. */
+    public ?int $category = null;
     public string $search = '';
+    public int $perPage = 12;
 
-    public function mount(): void
+    public function setCategory(?int $categoryId = null): void
     {
-        $this->heroIds = MenuItem::where('is_available', true)
-            ->whereNotNull('image')
-            ->inRandomOrder()
-            ->limit(5)
-            ->pluck('id')
-            ->all();
+        $this->category = $categoryId;
+        $this->perPage = 12;
+    }
+
+    public function clearFilters(): void
+    {
+        $this->search = '';
+        $this->category = null;
+        $this->perPage = 12;
+    }
+
+    public function updatedSearch(): void
+    {
+        $this->perPage = 12;
+    }
+
+    public function loadMore(): void
+    {
+        $this->perPage += 12;
+    }
+
+    public function add(int $id): void
+    {
+        if (! auth('customer')->check()) {
+            session(['pending_item' => $id]);
+            $this->redirect(route('login'));
+            return;
+        }
+
+        CartService::add($id, 1);
+        $this->dispatch('cart-updated');
+    }
+
+    public function decrement(int $id): void
+    {
+        $line = CartService::getCart()[$id] ?? null;
+
+        if ($line) {
+            CartService::setQuantity($id, $line['quantity'] - 1);
+            $this->dispatch('cart-updated');
+        }
     }
 
     public function render()
     {
-        $heroData = MenuItem::with('category')->whereIn('id', $this->heroIds)
-            ->get()
-            ->sortBy(fn ($item) => array_search($item->id, $this->heroIds))
-            ->map(fn ($item) => [
-                'id'     => $item->id,
-                'name'   => $item->name,
-                'price'  => number_format($item->active_price ?? $item->price, 0),
-                'old'    => ($item->active_price ?? $item->price) < $item->price ? number_format($item->price, 0) : null,
-                'cat'    => $item->category->name ?? 'Menu',
-                'rating' => $item->rating ?? '4.8',
-                'image'  => asset('storage/' . $item->image),
-            ])
-            ->values()
-            ->all();
+        $query = MenuItem::query()
+            ->where('is_available', true)
+            ->with('category')
+            ->orderBy('name');
 
-        // only offers that are switched on and within their dates
-        $promotions = Promotion::active()->latest()->get()
-            ->map(fn ($p) => [
-                'id'    => $p->id,
-                'title' => $p->title,
-                'url'   => $p->media_path ? asset('storage/' . ltrim($p->media_path, '/')) : null,
-                'video' => $p->isVideo(),
-            ])
-            ->all();
+        if ($this->category) {
+            $query->where('category_id', $this->category);
+        }
 
         $term = trim($this->search);
-        $results = strlen($term) >= 2
-            ? MenuItem::where('is_available', true)
-                ->where('name', 'like', '%' . $term . '%')
-                ->with('category')
-                ->limit(6)
-                ->get()
-            : collect();
+        if ($term !== '') {
+            $query->where(function ($q) use ($term) {
+                $q->where('name', 'like', '%' . $term . '%')
+                    ->orWhere('description', 'like', '%' . $term . '%');
+            });
+        }
 
-        return view('livewire.home-page', [
-            'results'    => $results,
-            'categories' => Category::where('is_active', true)->get(),
-            'heroData'   => $heroData,
-            'promotions' => $promotions,
+        $total = (clone $query)->count();
+        $items = $query->limit($this->perPage)->get();
+
+        return view('livewire.menu-page', [
+            'categories' => Category::where('is_active', true)->orderBy('name')->get(),
+            'items'      => $items,
+            'total'      => $total,
+            'cart'       => CartService::getCart(),
+            'cartCount'  => CartService::count(),
+            'cartTotal'  => CartService::getTotal(),
         ])->layoutData([
-            'description' => config('ovia.description'),
-            'jsonLd'      => [
-                '@context'    => 'https://schema.org',
-                '@type'       => 'Restaurant',
-                'name'        => config('ovia.name'),
-                'url'         => url('/'),
-                'image'       => asset('images/og-image.jpg'),
-                'telephone'   => config('ovia.phone'),
-                'priceRange'  => 'KES',
-                'hasMenu'     => url('/menu'),
-                'address'     => [
-                    '@type'           => 'PostalAddress',
-                    'streetAddress'   => config('ovia.street'),
-                    'addressLocality' => config('ovia.city'),
-                    'addressCountry'  => 'KE',
-                ],
-            ],
+            'description' => 'Browse the Ovia menu and order your favorites for delivery in Nairobi.',
         ]);
     }
 }
