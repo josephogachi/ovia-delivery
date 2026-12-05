@@ -42,12 +42,20 @@ class StoreSetting extends Model
         static::saved(fn () => Cache::forget('store_settings'));
     }
 
-    /** The one settings row (cached for a minute). */
+    /**
+     * The one settings row, cached for a minute.
+     * Only the plain column values are cached (not the model object), because Laravel 13
+     * does not allow model objects to be read back from the cache.
+     */
     public static function current(): self
     {
-        return Cache::remember('store_settings', 60, function () {
-            return static::first() ?? static::create(['hours' => self::DEFAULT_HOURS]);
+        $attributes = Cache::remember('store_settings', 60, function () {
+            $row = static::first() ?? static::create(['hours' => self::DEFAULT_HOURS]);
+
+            return $row->getAttributes();
         });
+
+        return (new static)->newFromBuilder($attributes);
     }
 
     /** What the customer pays for delivery on an order of this size. */
