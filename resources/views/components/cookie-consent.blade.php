@@ -1,38 +1,87 @@
-<x-legal title="Cookie Policy" description="The cookies Ovia uses, why we use them and how you can control them.">
-    <p>Cookies are small files a website saves in your browser. This page explains which ones {{ config('ovia.name') }} uses and how to control them.</p>
+@php $analyticsId = config('ovia.analytics_id'); @endphp
 
-    <h2>Cookies we use</h2>
-    <div class="scroll">
-        <table>
-            <thead><tr><th>Name</th><th>What it does</th><th>How long</th><th>Type</th></tr></thead>
-            <tbody>
-                <tr><td>laravel-session</td><td>Keeps you logged in and remembers your cart while you browse.</td><td>Until you close the browser, or about 2 hours of inactivity</td><td>Essential</td></tr>
-                <tr><td>XSRF-TOKEN</td><td>Protects forms and buttons from being misused by other websites.</td><td>Same as above</td><td>Essential</td></tr>
-                <tr><td>remember_customer_...</td><td>Keeps you logged in on this device if you choose "Keep me logged in".</td><td>Long-lasting, until you log out</td><td>Essential</td></tr>
-                @if(config('ovia.analytics_id'))
-                    <tr><td>_ga, _ga_...</td><td>Google Analytics: counts visits and shows which pages are popular.</td><td>Up to 2 years</td><td>Analytics (only if you accept)</td></tr>
-                @endif
-            </tbody>
-        </table>
+<div x-data="{
+        key: 'ovia_consent', id: @js($analyticsId), show: false, panel: false, analytics: false,
+        init() {
+            let saved = null;
+            try { saved = JSON.parse(localStorage.getItem(this.key)); } catch (e) {}
+            if (saved) { this.analytics = !!saved.analytics; this.load(); } else { this.show = true; }
+            window.addEventListener('open-cookie-settings', () => { this.panel = true; });
+        },
+        save(allow) {
+            const was = this.analytics;
+            this.analytics = allow;
+            try { localStorage.setItem(this.key, JSON.stringify({ v: 1, analytics: allow, at: Date.now() })); } catch (e) {}
+            this.show = false; this.panel = false;
+            if (allow) this.load(); else if (was) this.unload();
+        },
+        load() {
+            if (!this.id || !this.analytics || window.__oviaGa) return;
+            window.__oviaGa = true;
+            const s = document.createElement('script');
+            s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + this.id;
+            document.head.appendChild(s);
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = function () { dataLayer.push(arguments); };
+            gtag('js', new Date()); gtag('config', this.id);
+        },
+        unload() {
+            document.cookie.split(';').forEach(c => {
+                const name = c.split('=')[0].trim();
+                if (name.startsWith('_ga')) document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+            });
+            location.reload();
+        }
+     }">
+
+    {{-- first-visit notice --}}
+    <div x-show="show" x-cloak x-transition.opacity.duration.300ms
+         class="fixed inset-x-4 bottom-4 z-[75] border border-[#e3cdb3] bg-white p-5 shadow-2xl sm:right-auto sm:max-w-md" role="dialog" aria-label="Cookies">
+        @if($analyticsId)
+            <p class="text-sm text-[#0b3d1e]/80">We use essential cookies to keep the site working, and optional analytics cookies to help us improve it. Read our <a href="/cookies" class="font-bold text-[#9a521c] underline">cookie policy</a>.</p>
+            <div class="mt-4 flex flex-wrap gap-3">
+                <button type="button" @click="save(false)" class="rounded-full border border-[#0b3d1e] px-5 py-2.5 text-sm font-bold text-[#0b3d1e] transition hover:bg-[#0b3d1e] hover:text-white">Essential only</button>
+                <button type="button" @click="save(true)" class="rounded-full bg-[#0b3d1e] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#9a521c]">Accept all</button>
+            </div>
+        @else
+            <p class="text-sm text-[#0b3d1e]/80">We only use essential cookies, to keep you logged in and remember your cart. Read our <a href="/cookies" class="font-bold text-[#9a521c] underline">cookie policy</a>.</p>
+            <button type="button" @click="save(false)" class="mt-4 rounded-full bg-[#0b3d1e] px-6 py-2.5 text-sm font-bold text-white transition hover:bg-[#9a521c]">Got it</button>
+        @endif
     </div>
-    <p>We also save your cookie choice in your browser's storage under the name <code>ovia_consent</code>, so we do not ask you every time.</p>
 
-    <h2>Essential cookies</h2>
-    <p>These are needed for the site to work, for example to log in and to place an order. They do not need your consent and cannot be switched off in our settings. You can block them in your browser, but ordering will stop working.</p>
+    {{-- settings --}}
+    <div x-show="panel" x-cloak class="fixed inset-0 z-[85] grid place-items-center bg-black/50 p-5" role="dialog" aria-modal="true" aria-label="Cookie settings" @keydown.escape.window="panel = false">
+        <div @click.outside="panel = false" class="w-full max-w-md bg-white p-6 shadow-2xl">
+            <h3 class="text-2xl font-extrabold text-[#0b3d1e]">Cookie settings</h3>
+            <span class="mt-3 block h-1 w-12 bg-[#f5a524]"></span>
 
-    @if(config('ovia.analytics_id'))
-        <h2>Analytics cookies</h2>
-        <p>These are off until you accept them. They give us anonymous statistics so we can improve the site. You can change your mind at any time.</p>
-    @else
-        <h2>Analytics and advertising</h2>
-        <p>We do not use analytics or advertising cookies.</p>
-    @endif
+            <div class="mt-5 divide-y divide-[#e3cdb3]">
+                <div class="py-4">
+                    <div class="flex items-center justify-between gap-4">
+                        <p class="font-bold text-[#0b3d1e]">Essential</p>
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#9a521c]">Always on</span>
+                    </div>
+                    <p class="mt-1 text-sm text-[#0b3d1e]/70">Keep you logged in, remember your cart and protect forms. The site cannot work without them.</p>
+                </div>
 
-    <h2>Other companies' services</h2>
-    <p>To load the site quickly we use fonts from Google Fonts and, in some cases, scripts from a content delivery network. When your browser fetches them, that company receives your IP address and browser details. They do not set cookies for us.</p>
+                @if($analyticsId)
+                    <div class="py-4">
+                        <label class="flex cursor-pointer items-center justify-between gap-4">
+                            <span class="font-bold text-[#0b3d1e]">Analytics</span>
+                            <input type="checkbox" x-model="analytics" class="h-5 w-5 accent-[#0b3d1e]">
+                        </label>
+                        <p class="mt-1 text-sm text-[#0b3d1e]/70">Anonymous statistics about how the site is used, so we can improve it.</p>
+                    </div>
+                @endif
+            </div>
 
-    <h2>Your choices</h2>
-    <p>You can change your choice here at any time:</p>
-    <p><button type="button" onclick="window.dispatchEvent(new CustomEvent('open-cookie-settings'))" class="rounded-full bg-[#0b3d1e] px-6 py-3 font-bold text-white transition hover:bg-[#9a521c]">Open cookie settings</button></p>
-    <p>You can also delete or block cookies in your browser settings. For how we handle personal data, read our <a href="/privacy">Privacy Policy</a>.</p>
-</x-legal>
+            <div class="mt-6 flex flex-wrap gap-3">
+                @if($analyticsId)
+                    <button type="button" @click="save(analytics)" class="rounded-full bg-[#0b3d1e] px-6 py-3 font-bold text-white transition hover:bg-[#9a521c]">Save choices</button>
+                @endif
+                <button type="button" @click="panel = false" class="rounded-full border border-[#0b3d1e] px-6 py-3 font-bold text-[#0b3d1e] transition hover:bg-[#0b3d1e] hover:text-white">Close</button>
+            </div>
+            <p class="mt-4 text-xs text-[#0b3d1e]/60">More in our <a href="/cookies" class="font-bold text-[#9a521c] underline">cookie policy</a>.</p>
+        </div>
+    </div>
+</div>
