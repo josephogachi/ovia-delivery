@@ -2,8 +2,11 @@
 
 namespace App\Models;
 
+use App\Observers\OrderObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Model;
 
+#[ObservedBy([OrderObserver::class])]
 class Order extends Model
 {
     protected $guarded = [];
@@ -31,6 +34,7 @@ class Order extends Model
         return [
             'payment_requested_at' => 'datetime',
             'paid_at'              => 'datetime',
+            'delivered_at'         => 'datetime',
         ];
     }
 
