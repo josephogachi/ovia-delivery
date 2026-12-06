@@ -6,9 +6,11 @@ use App\Models\Customer;
 use App\Models\MenuItem;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\PaymentSetting;
 use App\Models\StoreSetting;
 use App\Services\CartService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
@@ -19,6 +21,7 @@ class CheckoutPage extends Component
     public string $customer_phone = '';
     public string $delivery_address = '';
     public string $notes = '';
+    public string $payment_method = '';
 
     public string $cartError = '';
 
@@ -31,6 +34,7 @@ class CheckoutPage extends Component
 
         // reuse the last delivery address
         $this->delivery_address = (string) $customer->orders()->latest()->value('delivery_address');
+        $this->payment_method   = (string) array_key_first(PaymentSetting::enabledMethods());
     }
 
     protected function rules(): array
@@ -44,6 +48,7 @@ class CheckoutPage extends Component
             }],
             'delivery_address' => 'required|string|max:500',
             'notes'            => 'nullable|string|max:500',
+            'payment_method'   => ['required', Rule::in(array_keys(PaymentSetting::enabledMethods()))],
         ];
     }
 
@@ -53,6 +58,8 @@ class CheckoutPage extends Component
             'customer_name.required'    => 'Enter your name.',
             'customer_phone.required'   => 'Enter your phone number.',
             'delivery_address.required' => 'Tell us where to deliver.',
+            'payment_method.required'   => 'Choose how you want to pay.',
+            'payment_method.in'         => 'That payment method is not available.',
         ];
     }
 
@@ -138,6 +145,7 @@ class CheckoutPage extends Component
                 'subtotal'         => $subtotal,
                 'delivery_fee'     => $fee,
                 'total_amount'     => $subtotal + $fee,
+                'payment_method'   => $this->payment_method,
                 'order_status'     => 'new',
                 'payment_status'   => 'pending',
             ]);
@@ -151,6 +159,12 @@ class CheckoutPage extends Component
 
         CartService::clear();
         $this->dispatch('cart-updated');
+
+        // pay on delivery: nothing to pay now
+        if ($order->payment_method === 'cod') {
+            session()->flash('success', "Order #{$order->id} placed. Pay when it arrives.");
+            return redirect('/account/orders');
+        }
 
         return redirect()->route('checkout.pay', $order);
     }
@@ -166,6 +180,7 @@ class CheckoutPage extends Component
             'fee'        => $fee,
             'grandTotal' => $subtotal + $fee,
             'store'      => StoreSetting::status(),
+            'methods'    => PaymentSetting::enabledMethods(),
         ]);
     }
 }
