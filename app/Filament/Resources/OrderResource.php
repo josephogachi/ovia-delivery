@@ -83,6 +83,8 @@ class OrderResource extends Resource
                 Tables\Columns\TextColumn::make('order_status')->label('Status')->badge()
                     ->formatStateUsing(fn ($state) => Order::STATUS_LABELS[$state] ?? $state)
                     ->color(fn ($state) => self::statusColor($state)),
+                Tables\Columns\TextColumn::make('payment_method')->label('Method')->toggleable()
+                    ->formatStateUsing(fn ($state) => \App\Models\PaymentSetting::METHOD_LABELS[$state] ?? $state),
                 Tables\Columns\TextColumn::make('payment_status')->label('Payment')->badge()
                     ->formatStateUsing(fn ($state) => Order::PAYMENT_LABELS[$state] ?? $state)
                     ->color(fn ($state) => self::paymentColor($state)),
@@ -149,7 +151,10 @@ class OrderResource extends Resource
             ]),
 
             Section::make('Payment')->columns(3)->schema([
-                TextEntry::make('mpesa_receipt')->label('M-Pesa code')->placeholder('-'),
+                TextEntry::make('payment_method')->label('Method')
+                    ->formatStateUsing(fn ($state) => \App\Models\PaymentSetting::METHOD_LABELS[$state] ?? $state),
+                TextEntry::make('mpesa_receipt')->label('M-Pesa code')->placeholder('-')->visible(fn (Order $record) => $record->payment_method === 'mpesa'),
+                TextEntry::make('stripe_payment_intent')->label('Stripe reference')->placeholder('-')->visible(fn (Order $record) => $record->payment_method === 'stripe'),
                 TextEntry::make('mpesa_phone')->label('Paid from')->placeholder('-'),
                 TextEntry::make('paid_at')->label('Paid at')->dateTime('d M Y, g:i A')->placeholder('-'),
                 TextEntry::make('payment_note')->label('Note')->visible(fn (Order $record) => filled($record->payment_note))->columnSpanFull(),
