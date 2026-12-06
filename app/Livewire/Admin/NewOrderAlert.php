@@ -31,7 +31,7 @@ class NewOrderAlert extends Component
                 ->body("{$order->customer_name} - Ksh. " . number_format($order->total_amount, 0))
                 ->icon('heroicon-o-shopping-bag')
                 ->iconColor('warning')
-                ->persistent()
+                ->duration(10000)
                 ->actions([
                     Action::make('view')->label('View order')->button()->markAsRead()
                         ->url(OrderResource::getUrl('view', ['record' => $order], panel: 'admin')),
