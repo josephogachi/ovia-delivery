@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Order;
+use App\Models\PaymentSetting;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -10,31 +11,50 @@ use RuntimeException;
 
 class MpesaService
 {
+    /** Settings saved in the admin (falling back to .env). */
+    protected function cfg(string $key)
+    {
+        return PaymentSetting::current()->mpesaConfig()[$key] ?? null;
+    }
+
     public function configured(): bool
     {
-        return config('mpesa.consumer_key') && config('mpesa.consumer_secret') && config('mpesa.passkey') && config('mpesa.shortcode');
+        return PaymentSetting::current()->mpesaReady();
     }
 
     protected function base(): string
     {
-        return config('mpesa.env') === 'production'
+        return $this->cfg('env') === 'production'
             ? 'https://api.safaricom.co.ke'
             : 'https://sandbox.safaricom.co.ke';
     }
 
+    protected function fetchToken(): string
+    {
+        $response = Http::withBasicAuth((string) $this->cfg('consumer_key'), (string) $this->cfg('consumer_secret'))
+            ->acceptJson()
+            ->timeout(20)
+            ->get($this->base() . '/oauth/v1/generate', ['grant_type' => 'client_credentials']);
+
+        if (! $response->successful() || ! $response->json('access_token')) {
+            throw new RuntimeException('M-Pesa token request failed (' . $response->status() . ')');
+        }
+
+        return $response->json('access_token');
+    }
+
     protected function token(): string
     {
-        return Cache::remember('mpesa_access_token', 3000, function () {
-            $response = Http::withBasicAuth(config('mpesa.consumer_key'), config('mpesa.consumer_secret'))
-                ->acceptJson()
-                ->get($this->base() . '/oauth/v1/generate', ['grant_type' => 'client_credentials']);
+        // the cache key changes when the keys or the environment change
+        $key = 'mpesa_token_' . md5($this->cfg('env') . $this->cfg('consumer_key') . $this->cfg('consumer_secret'));
 
-            if (! $response->successful() || ! $response->json('access_token')) {
-                throw new RuntimeException('M-Pesa token request failed: ' . $response->body());
-            }
+        return Cache::remember($key, 3000, fn () => $this->fetchToken());
+    }
 
-            return $response->json('access_token');
-        });
+    /** Used by the admin "Test connection" button: throws if Safaricom rejects the keys. */
+    public function testConnection(): void
+    {
+        $this->fetchToken();
     }
 
     protected function timestamp(): string
@@ -44,12 +64,12 @@ class MpesaService
 
     protected function password(string $timestamp): string
     {
-        return base64_encode(config('mpesa.shortcode') . config('mpesa.passkey') . $timestamp);
+        return base64_encode($this->cfg('shortcode') . $this->cfg('passkey') . $timestamp);
     }
 
-    protected function callbackUrl(): string
+    public function callbackUrl(): string
     {
-        return config('mpesa.callback_url') ?: url('/mpesa/callback/' . config('mpesa.callback_secret'));
+        return $this->cfg('callback_url') ?: url('/mpesa/callback/' . $this->cfg('callback_secret'));
     }
 
     /** Sends the M-Pesa PIN prompt to the customer's phone. */
@@ -57,15 +77,15 @@ class MpesaService
     {
         $timestamp = $this->timestamp();
 
-        $response = Http::withToken($this->token())->acceptJson()
+        $response = Http::withToken($this->token())->acceptJson()->timeout(30)
             ->post($this->base() . '/mpesa/stkpush/v1/processrequest', [
-                'BusinessShortCode' => config('mpesa.shortcode'),
+                'BusinessShortCode' => $this->cfg('shortcode'),
                 'Password'          => $this->password($timestamp),
                 'Timestamp'         => $timestamp,
-                'TransactionType'   => config('mpesa.transaction_type'),
+                'TransactionType'   => $this->cfg('transaction_type'),
                 'Amount'            => (int) ceil($order->total_amount),
                 'PartyA'            => $phone,
-                'PartyB'            => config('mpesa.party_b') ?: config('mpesa.shortcode'),
+                'PartyB'            => $this->cfg('party_b') ?: $this->cfg('shortcode'),
                 'PhoneNumber'       => $phone,
                 'CallBackURL'       => $this->callbackUrl(),
                 'AccountReference'  => 'OVIA' . $order->id,
@@ -78,6 +98,7 @@ class MpesaService
         }
 
         $order->update([
+            'payment_method'       => 'mpesa',
             'checkout_request_id'  => $response->json('CheckoutRequestID'),
             'mpesa_phone'          => $phone,
             'payment_status'       => 'pending',
@@ -95,9 +116,9 @@ class MpesaService
 
         $timestamp = $this->timestamp();
 
-        $response = Http::withToken($this->token())->acceptJson()
+        $response = Http::withToken($this->token())->acceptJson()->timeout(30)
             ->post($this->base() . '/mpesa/stkpushquery/v1/query', [
-                'BusinessShortCode' => config('mpesa.shortcode'),
+                'BusinessShortCode' => $this->cfg('shortcode'),
                 'Password'          => $this->password($timestamp),
                 'Timestamp'         => $timestamp,
                 'CheckoutRequestID' => $order->checkout_request_id,
