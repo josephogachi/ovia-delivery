@@ -31,6 +31,8 @@ class StoreSetting extends Model
     {
         return [
             'accepting_orders'    => 'boolean',
+            'ai_enabled'          => 'boolean',
+            'ai_api_key'          => 'encrypted',
             'hours'               => 'array',
             'delivery_fee'        => 'float',
             'free_delivery_above' => 'float',
