@@ -71,7 +71,7 @@
             </div>
 
             <div>
-                <label for="customer_phone" class="mb-1.5 block text-sm font-bold text-[#0b3d1e]">M-Pesa phone number</label>
+                <label for="customer_phone" class="mb-1.5 block text-sm font-bold text-[#0b3d1e]">Phone number</label>
                 <input id="customer_phone" type="tel" inputmode="tel" wire:model="customer_phone" autocomplete="tel" placeholder="0712 345 678"
                        class="w-full rounded-xl border border-[#0b3d1e]/25 px-4 py-3.5 text-[#0b3d1e] placeholder:text-[#0b3d1e]/40 focus:border-[#0b3d1e] focus:outline-none focus:ring-2 focus:ring-[#f5a524]/60">
                 @error('customer_phone')<p class="mt-1.5 text-sm font-semibold text-red-700">{{ $message }}</p>@enderror
@@ -91,7 +91,25 @@
                 @error('notes')<p class="mt-1.5 text-sm font-semibold text-red-700">{{ $message }}</p>@enderror
             </div>
 
-            <button type="submit" wire:loading.attr="disabled" @disabled(empty($cart) || ! $store['open'])
+            <div>
+                <p class="mb-2 text-sm font-bold text-[#0b3d1e]">Payment method</p>
+                @if(empty($methods))
+                    <p class="border-l-4 border-red-600 bg-red-50 px-4 py-3 text-sm font-semibold text-red-800">No payment method is available right now. Please call us on {{ config('ovia.phone') }}.</p>
+                @else
+                    <div class="grid gap-2">
+                        @foreach($methods as $key => $label)
+                            <label class="flex cursor-pointer items-center gap-3 border border-[#0b3d1e]/25 px-4 py-3.5 transition has-[:checked]:border-[#0b3d1e] has-[:checked]:bg-[#fbf3e4]">
+                                <input type="radio" wire:model="payment_method" value="{{ $key }}" class="h-4 w-4 accent-[#0b3d1e]">
+                                <span class="font-bold text-[#0b3d1e]">{{ $label }}</span>
+                                <span class="ml-auto text-sm text-[#0b3d1e]/60">{{ \App\Models\PaymentSetting::METHOD_HINTS[$key] ?? '' }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                @endif
+                @error('payment_method')<p class="mt-1.5 text-sm font-semibold text-red-700">{{ $message }}</p>@enderror
+            </div>
+
+            <button type="submit" wire:loading.attr="disabled" @disabled(empty($cart) || ! $store['open'] || empty($methods))
                     class="w-full rounded-full bg-[#0b3d1e] py-4 font-extrabold text-white transition hover:bg-[#9a521c] disabled:cursor-not-allowed disabled:opacity-50">
                 <span wire:loading.remove wire:target="placeOrder">Place order{{ count($cart) ? ' - Ksh. ' . number_format($grandTotal, 0) : '' }}</span>
                 <span wire:loading wire:target="placeOrder">Placing order...</span>
