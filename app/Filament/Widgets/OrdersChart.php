@@ -2,20 +2,26 @@
 
 namespace App\Filament\Widgets;
 
-use App\Models\Order;
+use App\Support\Analytics;
 use Filament\Widgets\ChartWidget;
+use Filament\Widgets\Concerns\InteractsWithPageFilters;
 
 class OrdersChart extends ChartWidget
 {
+    use InteractsWithPageFilters;
+
+    protected static ?string $heading = 'Revenue and orders';
+
+    protected static ?int $sort = 2;
+
+    protected int | string | array $columnSpan = ['default' => 'full', 'lg' => 8];
+
+    protected static ?string $maxHeight = '300px';
 
     public static function canView(): bool
     {
-        return auth()->user()?->hasPermission('orders.view') ?? false;
+        return auth()->user()?->hasPermission('dashboard.revenue') ?? false;
     }
-
-    protected static ?string $heading = 'Orders, last 7 days';
-
-    protected static ?int $sort = 2;
 
     protected function getType(): string
     {
@@ -24,18 +30,31 @@ class OrdersChart extends ChartWidget
 
     protected function getData(): array
     {
-        $labels = [];
-        $counts = [];
-
-        foreach (range(6, 0) as $daysAgo) {
-            $day = today()->subDays($daysAgo);
-            $labels[] = $day->format('D d');
-            $counts[] = Order::whereDate('created_at', $day)->count();
-        }
+        $s = Analytics::series(Analytics::range($this->filters['range'] ?? null));
 
         return [
-            'datasets' => [['label' => 'Orders', 'data' => $counts, 'backgroundColor' => '#0b3d1e']],
-            'labels'   => $labels,
+            'datasets' => [
+                [
+                    'type' => 'line', 'label' => 'Revenue (Ksh.)', 'data' => $s['revenue'], 'yAxisID' => 'y',
+                    'borderColor' => '#0b3d1e', 'backgroundColor' => 'rgba(11,61,30,.12)', 'fill' => true, 'tension' => 0.35, 'pointRadius' => 2,
+                ],
+                [
+                    'type' => 'bar', 'label' => 'Orders', 'data' => $s['counts'], 'yAxisID' => 'y1',
+                    'backgroundColor' => '#f5a524', 'borderRadius' => 4,
+                ],
+            ],
+            'labels' => $s['labels'],
+        ];
+    }
+
+    protected function getOptions(): array
+    {
+        return [
+            'scales' => [
+                'x'  => ['display' => true, 'grid' => ['display' => false]],
+                'y'  => ['display' => true, 'beginAtZero' => true, 'position' => 'left'],
+                'y1' => ['display' => true, 'beginAtZero' => true, 'position' => 'right', 'grid' => ['drawOnChartArea' => false], 'ticks' => ['precision' => 0]],
+            ],
         ];
     }
 }
