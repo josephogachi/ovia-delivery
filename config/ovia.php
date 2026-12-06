@@ -25,5 +25,8 @@ return [
     // Google Analytics 4 measurement id, e.g. G-XXXXXXXXXX. Leave empty for no analytics at all.
     'analytics_id' => env('ANALYTICS_ID'),
 
+    // the Claude model used for the dashboard's AI summary
+    'ai_model' => env('OVIA_AI_MODEL', 'claude-sonnet-5-5'),
+
     'legal_updated' => '5 December 2026',
 ];
