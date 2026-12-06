@@ -9,6 +9,7 @@ use App\Livewire\Auth\ResetPassword;
 use App\Livewire\CheckoutPage;
 use App\Http\Controllers\MpesaCallbackController;
 use App\Http\Controllers\SeoController;
+use App\Http\Controllers\StripeWebhookController;
 use App\Livewire\HomePage;
 use App\Livewire\MenuPage;
 use App\Livewire\PaymentPage;
@@ -43,6 +44,13 @@ Route::get('/checkout/pay/{order}', PaymentPage::class)->middleware('auth:custom
 
 // Safaricom calls this (no CSRF, protected by the secret in the URL)
 Route::post('/mpesa/callback/{secret}', [MpesaCallbackController::class, 'handle'])
+    ->withoutMiddleware([
+        \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class,
+        \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
+    ]);
+
+// Stripe calls this (no CSRF; every request is checked against the webhook signing secret)
+Route::post('/stripe/webhook', [StripeWebhookController::class, 'handle'])
     ->withoutMiddleware([
         \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class,
         \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class,
