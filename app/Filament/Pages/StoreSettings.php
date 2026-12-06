@@ -14,6 +14,8 @@ class StoreSettings extends Page implements HasForms
 {
     use InteractsWithForms;
 
+    protected static ?string $navigationGroup = 'Settings';
+
     protected static ?string $navigationIcon = 'heroicon-o-cog-6-tooth';
 
     protected static ?string $navigationLabel = 'Store settings';
@@ -26,6 +28,8 @@ class StoreSettings extends Page implements HasForms
 
     public ?array $data = [];
 
+    public bool $aiKeySaved = false;
+
     public static function canAccess(): bool
     {
         return auth()->user()?->hasPermission('settings.manage') ?? false;
@@ -34,6 +38,7 @@ class StoreSettings extends Page implements HasForms
     public function mount(): void
     {
         $s = StoreSetting::current();
+        $this->aiKeySaved = filled($s->ai_api_key);
 
         $this->form->fill([
             'accepting_orders'     => $s->accepting_orders,
@@ -42,6 +47,7 @@ class StoreSettings extends Page implements HasForms
             'order_cutoff_minutes' => $s->order_cutoff_minutes,
             'delivery_fee'         => $s->delivery_fee,
             'free_delivery_above'  => $s->free_delivery_above,
+            'ai_enabled'           => $s->ai_enabled,
         ]);
     }
 
@@ -78,6 +84,15 @@ class StoreSettings extends Page implements HasForms
                             ->helperText('For example 15 means the last order is taken 15 minutes before closing time.'),
                     ]),
 
+                Forms\Components\Section::make('AI assistant')
+                    ->description('Adds a written business summary to the dashboard, made by Claude (Anthropic). Only totals are sent - never customer names, phone numbers or addresses. You pay Anthropic for each summary.')
+                    ->visible(fn () => auth()->user()?->hasPermission('payments.manage'))
+                    ->schema([
+                        Forms\Components\Toggle::make('ai_enabled')->label('Turn on the AI summary'),
+                        Forms\Components\TextInput::make('ai_api_key')->label('Anthropic API key')->password()->revealable()->autocomplete('new-password')
+                            ->helperText(fn () => $this->aiKeySaved ? 'A key is saved. Leave empty to keep it.' : 'Create a key at console.anthropic.com and paste it here.'),
+                    ]),
+
                 Forms\Components\Section::make('Delivery fee')->columns(2)->schema([
                     Forms\Components\TextInput::make('delivery_fee')->label('Delivery fee')->numeric()->minValue(0)->required()->default(0)->prefix('Ksh.'),
                     Forms\Components\TextInput::make('free_delivery_above')->label('Free delivery for orders from')->numeric()->minValue(0)->prefix('Ksh.')
@@ -101,6 +116,16 @@ class StoreSettings extends Page implements HasForms
         $data['free_delivery_above'] = ($data['free_delivery_above'] ?? 0) > 0 ? $data['free_delivery_above'] : null;
         $data['order_cutoff_minutes'] = (int) ($data['order_cutoff_minutes'] ?? 0);
         $data['closed_message'] = filled($data['closed_message'] ?? null) ? $data['closed_message'] : null;
+
+        // the AI key is only for admins, and stays when the box is left empty
+        if (blank($data['ai_api_key'] ?? null) || ! auth()->user()->hasPermission('payments.manage')) {
+            unset($data['ai_api_key']);
+        } else {
+            $this->aiKeySaved = true;
+        }
+        if (! auth()->user()->hasPermission('payments.manage')) {
+            unset($data['ai_enabled']);
+        }
 
         StoreSetting::current()->update($data);
 
