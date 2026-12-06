@@ -40,6 +40,7 @@ enum Role: string
      * menu.manage / promotions.manage  dishes + categories / offers
      * dashboard.revenue                see money figures
      * settings.manage                  opening hours and delivery fee
+     * payments.manage                  payment methods and gateway keys (admin only)
      * users.manage                     staff accounts and roles
      */
     public function permissions(): array
